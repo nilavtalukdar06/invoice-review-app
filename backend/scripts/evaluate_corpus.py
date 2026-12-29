@@ -6,17 +6,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.config import get_settings
+from app.config import NORTHSTAR_POLICY, get_settings
+from app.invoices.validation import validate_document
 from app.providers.azure_document_intelligence import AzureDocumentExtractor, map_result
 from app.schemas import DocumentType, NormalizedDocument
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 CASE_INSENSITIVE = {"vendor_name", "customer_name"}
+NEEDS_HISTORY = {"duplicate_invoice"}
 
 
 def mismatches(expected: NormalizedDocument, actual: NormalizedDocument) -> list[str]:
     problems = []
-    for name in NormalizedDocument.model_fields:
+    # The manifest has no addresses, line items or confidence, so only its own fields count.
+    for name in sorted(expected.model_fields_set):
         want, got = getattr(expected, name), getattr(actual, name)
         if name in CASE_INSENSITIVE and want and got:
             same = want.casefold() == got.casefold()
@@ -29,7 +32,7 @@ def mismatches(expected: NormalizedDocument, actual: NormalizedDocument) -> list
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Extract the sample corpus and compare it with the manifest."
+        description="Extract and validate the sample corpus and compare it with the manifest."
     )
     parser.add_argument("prefixes", nargs="*", help="filename prefixes; default is every sample")
     source = parser.add_mutually_exclusive_group()
@@ -60,9 +63,15 @@ def main() -> int:
                     (args.save_raw / f"{name}.json").write_text(json.dumps(raw), encoding="utf-8")
                 time.sleep(1)
             document = map_result(raw, document_type)
-            problems = mismatches(
-                NormalizedDocument.model_validate(entry["expected"]), document.to_normalized()
-            )
+            normalized = document.to_normalized()
+            problems = mismatches(NormalizedDocument.model_validate(entry["expected"]), normalized)
+            issues = validate_document(normalized, NORTHSTAR_POLICY)
+            want = set(entry["expected_issue_codes"])
+            got = {issue.code.value for issue in issues}
+            if want - NEEDS_HISTORY != got:
+                problems.append(
+                    f"issues: expected {sorted(want - NEEDS_HISTORY)}, got {sorted(got)}"
+                )
         except Exception as error:
             print(f"ERROR {name}: {type(error).__name__}: {error}")
             continue
@@ -71,6 +80,10 @@ def main() -> int:
         print(f"{'FAIL' if problems else 'PASS'}  {name}  ({len(document.items)} line items)")
         for problem in problems:
             print(f"        {problem}")
+        for issue in issues:
+            print(f"        {issue.severity}: {issue.code}: {issue.message}")
+        for code in sorted(want & NEEDS_HISTORY):
+            print(f"        not checked: {code} needs stored invoices")
         if args.show:
             print(document.model_dump_json(indent=2, exclude_defaults=True))
 

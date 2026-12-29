@@ -134,4 +134,106 @@ The full run ends with `13/13 documents classified correctly`; the parallel runs
 - [ ] Backend lint passes.
 - [ ] Every sample is classified correctly.
 
+## Slice: document processing and policy checks
+
+### Outcome
+
+`process_document` in `backend/app/invoices/service.py` takes the bytes of one file and runs the whole chain: classify, extract with Azure, map, normalize, validate. It returns the full extracted model, the normalized fields (supplier and customer details, VAT IDs, dates, purchase order, currency, totals, line items), and a list of issues.
+
+### Why
+
+Azure reads what is printed; it does not decide whether an invoice is acceptable. Those decisions live in `backend/app/invoices/validation.py` as plain functions with no network or database access, so the same document always gives the same issues. The Northstar values (customer VAT ID, EUR 0.01 tolerance, 0.80 confidence) are in `NORTHSTAR_POLICY` in `backend/app/config.py`.
+
+An `error` blocks approval; a `warning` asks for attention. VAT IDs are checked with `python-stdnum`, which knows each country's format and check digits. This works offline and does not show that a number is registered.
+
+### Commands
+
+The corpus run makes 13 Azure analyze transactions (14 pages). Each `process_document.py` run saves nothing. It makes one Azure call and two OpenAI calls, the second for the GL suggestion described in the next slice.
+
+```bash
+cd backend
+uv run --locked --no-sync ruff check app scripts
+
+# Fields and issue codes for the whole corpus
+uv run --locked --no-sync python scripts/evaluate_corpus.py --save-raw data/raw
+
+# Repeat on the saved responses, no Azure calls
+uv run --locked --no-sync python scripts/evaluate_corpus.py --replay data/raw
+
+# The full chain on one file
+uv run --locked --no-sync python scripts/process_document.py ../samples/generated/08-en-total-mismatch.pdf
+
+# Delete the saved responses
+rm -r data/raw
+```
+
+### What you should observe
+
+12 of 13 documents match the manifest, now including issue codes. `08-en-total-mismatch.pdf` reports `invoice_total_mismatch`: 100.00 plus 21.00 is 121.00, but the total is 125.00.
+
+`05-nl-missing-vendor-vat.pdf` still fails. Azure misses its purchase order, so it also gets a `purchase_order_missing` warning. The planned LLM extraction should fix both.
+
+Keep in mind:
+
+- `duplicate_invoice` for `10-de-duplicate.pdf` is printed as not checked. It needs stored invoices.
+- The confidence rule uses Azure's document-level score, because single fields often score below 0.80 on correct invoices.
+- If an invoice has no subtotal or VAT total, the `totals_not_checked` warning says the total was not checked. A receipt without a VAT total gets an error instead.
+- The rule is subtotal + VAT = total. An invoice with a separate discount or a receipt with a tip can be reported as a mismatch.
+- The manifest has no line items or addresses, so the evaluator does not compare them. Azure returns no line item for `11-fr-scan-quality.png`, although one is printed. No rule reports this yet.
+
+### Checkpoint
+
+- [ ] Backend lint passes.
+- [ ] The evaluator reports the result above.
+- [ ] `process_document.py` prints the fields and the mismatch for `08-en-total-mismatch.pdf`.
+
+## Slice: GL account suggestion
+
+### Outcome
+
+`process_document` now ends by suggesting one of ten fictional Northstar expense accounts, for invoices and receipts. The result has a `gl_suggestion` with the account and a short reason.
+
+### Why
+
+Choosing an account means understanding what was bought, in any language, which suits a model. The accounts themselves are company policy, so they live in code: `backend/app/accounting/catalog.py`. Strict structured output limits the model to those ten codes or null, and the account name always comes from our catalog.
+
+The call is in `backend/app/providers/openai_gl_suggestion.py`. It runs after validation and sends only normalized fields: document type, supplier name, currency, subtotal, total, and line items. The file, VAT IDs, and addresses are not sent.
+
+The suggestion is not a decision. It does not change the issues, and a reviewer still has to select the account.
+
+### Commands
+
+The evaluator makes 13 OpenAI calls, four at a time. It needs saved Azure responses; creating them makes 13 Azure transactions (14 pages).
+
+```bash
+cd backend
+uv run --locked --no-sync ruff check app scripts
+
+uv run --locked --no-sync python scripts/evaluate_corpus.py --save-raw data/raw
+uv run --locked --no-sync python scripts/evaluate_gl_suggestion.py data/raw
+
+# The full chain on the receipt: two OpenAI calls, one Azure call
+uv run --locked --no-sync python scripts/process_document.py ../samples/generated/13-nl-fuel-receipt.png
+
+# Delete the saved responses
+rm -r data/raw
+```
+
+### What you should observe
+
+The evaluator ends with `13/13 suggestions match the expected account`. The fuel receipt gets `6400 Vehicle fuel`.
+
+Keep in mind:
+
+- Most sample invoices only say `Facility service item 1`, so those suggestions rest on the supplier name. The reason says so. Real invoices with clear line items give better evidence.
+- The expected accounts are our own reading of the samples and are listed in the evaluator, not the manifest.
+- `account` is null when the document does not show what was bought.
+- If the OpenAI call fails, `process_document` fails as a whole, like the earlier steps.
+
+### Checkpoint
+
+- [ ] Backend lint passes.
+- [ ] The GL evaluator reports the result above.
+- [ ] `process_document.py` prints a `gl_suggestion` for the receipt.
+
 Continue with the [online tutorial](https://learn.datalumina.com/docs/invoice-review).

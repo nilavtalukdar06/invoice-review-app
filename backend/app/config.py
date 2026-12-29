@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
@@ -5,6 +7,20 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class ReviewPolicy:
+    customer_vat_id: str
+    total_tolerance: Decimal
+    minimum_confidence: float
+
+
+NORTHSTAR_POLICY = ReviewPolicy(
+    customer_vat_id="NL00449544B01",
+    total_tolerance=Decimal("0.01"),
+    minimum_confidence=0.80,
+)
 
 
 class Settings(BaseSettings):

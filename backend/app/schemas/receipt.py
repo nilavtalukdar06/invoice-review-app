@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import Field
 
 from app.schemas.common import Address, DocumentType, ExtractedDocument, Schema
-from app.schemas.financial_document import NormalizedDocument
+from app.schemas.financial_document import LineItem, NormalizedDocument
 
 
 class ReceiptLineItem(Schema):
@@ -49,9 +49,22 @@ class Receipt(ExtractedDocument):
         return NormalizedDocument(
             document_type=DocumentType.RECEIPT,
             vendor_name=self.merchant_name,
+            vendor_address=self.merchant_address,
             invoice_date=self.transaction_date,
             currency=self.currency,
             subtotal=self.subtotal,
             total_tax=self.total_tax,
             invoice_total=self.total,
+            line_items=[
+                LineItem(
+                    description=item.description,
+                    product_code=item.product_code,
+                    quantity=item.quantity,
+                    unit=item.quantity_unit,
+                    unit_price=item.unit_price,
+                    amount=item.total_price,
+                )
+                for item in self.items
+            ],
+            confidence=self.confidence,
         )

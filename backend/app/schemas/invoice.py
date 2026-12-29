@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import Field
 
 from app.schemas.common import Address, DocumentType, ExtractedDocument, Schema
-from app.schemas.financial_document import NormalizedDocument
+from app.schemas.financial_document import LineItem, NormalizedDocument
 
 
 class InvoiceLineItem(Schema):
@@ -63,7 +63,12 @@ class Invoice(ExtractedDocument):
     payment_details: list[PaymentDetail] = Field(default_factory=list)
 
     def to_normalized(self) -> NormalizedDocument:
-        shared = set(NormalizedDocument.model_fields) - {"document_type"}
+        shared = set(NormalizedDocument.model_fields) - {"document_type", "line_items"}
         return NormalizedDocument(
-            document_type=DocumentType.INVOICE, **self.model_dump(include=shared)
+            document_type=DocumentType.INVOICE,
+            line_items=[
+                LineItem(**item.model_dump(include=set(LineItem.model_fields)))
+                for item in self.items
+            ],
+            **self.model_dump(include=shared),
         )
