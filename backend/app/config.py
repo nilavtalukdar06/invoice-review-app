@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     azure_document_intelligence_endpoint: str = Field(min_length=1)
     azure_document_intelligence_key: SecretStr = Field(min_length=1)
 
+    openai_api_key: SecretStr = Field(min_length=1)
+    model: str = Field(min_length=1)
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -9,6 +9,12 @@ class DocumentType(StrEnum):
     RECEIPT = "receipt"
 
 
+class MediaType(StrEnum):
+    PDF = "application/pdf"
+    PNG = "image/png"
+    JPEG = "image/jpeg"
+
+
 class Schema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

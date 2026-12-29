@@ -96,4 +96,42 @@ Keep in mind:
 - [ ] Backend lint passes.
 - [ ] The evaluator reports the result above.
 
+## Slice: document classification
+
+### Outcome
+
+`classify_document` in `backend/app/pipelines/classification.py` sends the original PDF or image to OpenAI and returns `invoice` or `receipt`. Its prompt lives in `backend/app/constants/prompts.py`. `MediaType` lists the accepted formats: PDF, PNG, and JPEG.
+
+### Why
+
+Azure's prebuilt models extract fields but do not decide the document type, so the type must be known before choosing `prebuilt-invoice` or `prebuilt-receipt`. Strict structured output limits the answer to the two `DocumentType` values. Pydantic AI (`pydantic-ai-slim[openai]==1.107.12`) handles the file input, schema, and response validation. The 1.x line is used because 2.x needs `openai` 3.70 or newer.
+
+### Commands
+
+Set `OPENAI_API_KEY` and `model` in `backend/.env`. This step calls OpenAI directly, not Azure OpenAI. A full run makes 13 paid model calls and saves nothing, so there is nothing to clean up.
+
+```bash
+cd backend
+uv sync --locked
+uv run --locked --no-sync ruff check app scripts
+
+# All 13 samples, one at a time (about a minute)
+uv run --locked --no-sync python scripts/evaluate_classification.py
+
+# The same 13 samples, split into three parallel runs
+uv run --locked --no-sync python scripts/evaluate_classification.py 01 02 03 04 05 &
+uv run --locked --no-sync python scripts/evaluate_classification.py 06 07 08 09 &
+uv run --locked --no-sync python scripts/evaluate_classification.py 10 11 12 13 &
+wait
+```
+
+### What you should observe
+
+The full run ends with `13/13 documents classified correctly`; the parallel runs report 5/5, 4/4, and 4/4. The corpus has only one receipt, so this says little about receipts in general. A file that is neither type is still labelled as one of the two.
+
+### Checkpoint
+
+- [ ] Backend lint passes.
+- [ ] Every sample is classified correctly.
+
 Continue with the [online tutorial](https://learn.datalumina.com/docs/invoice-review).
