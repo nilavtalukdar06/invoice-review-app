@@ -23,6 +23,7 @@ backend/
 ├── app/
 │   ├── main.py              # FastAPI construction and dependency wiring
 │   ├── config.py            # Provider settings and fixed application config
+│   ├── schemas/             # Provider-independent invoice and receipt models
 │   ├── invoices/            # HTTP, orchestration, persistence, and policy by module
 │   ├── accounting/          # Fixed GL catalog and validated selections
 │   ├── document_review/     # Provider-independent review and reconciliation

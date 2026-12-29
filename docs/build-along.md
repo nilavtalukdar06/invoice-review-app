@@ -48,4 +48,52 @@ cp frontend/.env.example frontend/.env
 - [ ] `./scripts/dev.sh --check` reports that Invoice Review Platform is ready to start.
 - [ ] The health endpoint and starter screen load locally.
 
+## Slice: invoice and receipt data models
+
+### Outcome
+
+`backend/app/schemas/` holds Pydantic models for invoices and receipts. The Azure adapter fills them from `prebuilt-invoice` and `prebuilt-receipt`, and both reduce to the flat shape used in `samples/manifest.json`.
+
+### Why
+
+Rules, storage and the review screen need one typed shape that does not depend on Azure. Every extracted value is optional, so an incomplete document still loads and the business rules can say what is missing.
+
+### Commands
+
+Set the two `AZURE_DOCUMENT_INTELLIGENCE_*` values in `backend/.env`, then:
+
+```bash
+cd backend
+uv run --locked --no-sync ruff check app scripts
+
+# 13 analyze transactions, 14 pages
+uv run --locked --no-sync python scripts/evaluate_corpus.py --save-raw data/raw
+
+# Re-run the mapping on the saved responses, no Azure calls
+uv run --locked --no-sync python scripts/evaluate_corpus.py --replay data/raw
+
+# Delete the saved responses
+rm -r data/raw
+```
+
+Add filename prefixes such as `01 13` to limit the run, and `--show` to print the filled models.
+
+### What you should observe
+
+12 of 13 documents match the manifest. `05-nl-missing-vendor-vat.pdf` fails because Azure returns no `PurchaseOrder`, although the text `Inkooporder PO-4005` is on the page. The planned independent LLM extraction is what should fill it.
+
+Keep in mind:
+
+- Correct values can have low field confidence, supplier names especially. A rule that warns whenever any field is below 0.80 would flag most happy-path invoices.
+- Names are compared ignoring case, because the fuel receipt prints the merchant in capitals.
+- Azure mis-splits the Dutch customer address, so `Address.full_text` keeps the printed text.
+- A file in which Azure finds more than one invoice or receipt is rejected, so nothing is dropped silently. Upload one document per file.
+- A tax rate printed as text is read from the number before `%`. Without `%`, only a bare number counts (`21` and `0.21` both mean 21%); anything else, such as `VAT 2`, stays empty.
+- A blank Azure endpoint or key stops the run with a settings error that names the variable.
+
+### Checkpoint
+
+- [ ] Backend lint passes.
+- [ ] The evaluator reports the result above.
+
 Continue with the [online tutorial](https://learn.datalumina.com/docs/invoice-review).
