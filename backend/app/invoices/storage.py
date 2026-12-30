@@ -1,10 +1,10 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-from app.config import UPLOAD_URL_SECONDS, Settings
+from app.config import DOCUMENT_URL_SECONDS, UPLOAD_URL_SECONDS, Settings
 from app.errors import UploadNotFoundError
 from app.providers.aws_s3 import S3Bucket
-from app.schemas import MediaType, UploadTicket
+from app.schemas import DocumentLink, MediaType, UploadTicket
 
 
 class DocumentStorage:
@@ -38,6 +38,13 @@ class DocumentStorage:
 
     def save_document(self, review_id: UUID, media_type: MediaType, content: bytes) -> None:
         self._bucket.put(_document_key(review_id), content, media_type.value)
+
+    def create_document_link(self, review_id: UUID) -> DocumentLink:
+        expires_at = datetime.now(UTC) + timedelta(seconds=DOCUMENT_URL_SECONDS)
+        return DocumentLink(
+            url=self._bucket.presign("GET", _document_key(review_id), DOCUMENT_URL_SECONDS),
+            expires_at=expires_at,
+        )
 
     def delete_document(self, review_id: UUID) -> None:
         self._bucket.delete(_document_key(review_id))

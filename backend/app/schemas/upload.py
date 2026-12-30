@@ -21,6 +21,13 @@ class UploadTicket(Schema):
     expires_at: datetime
 
 
+class DocumentLink(Schema):
+    """Permission to GET one stored file straight from S3."""
+
+    url: str
+    expires_at: datetime
+
+
 class ReviewRequest(Schema):
     upload_id: UUID
     file_name: str = Field(min_length=1, max_length=255)

@@ -13,6 +13,7 @@ from app.pipelines.classification import classify_document
 from app.providers.azure_document_intelligence import AzureDocumentExtractor, map_result
 from app.providers.openai_gl_suggestion import suggest_gl_account
 from app.schemas import (
+    DocumentLink,
     DocumentReview,
     MediaType,
     ProcessedDocument,
@@ -84,6 +85,13 @@ def create_review(session: Session, request: ReviewRequest, settings: Settings) 
         raise
     _clean_up(storage.delete_upload, review_id)
     return review
+
+
+def get_document_link(session: Session, review_id: UUID, settings: Settings) -> DocumentLink | None:
+    """Return a temporary link to the original file, or None if the review does not exist."""
+    if not DocumentReviewRepository(session).exists(review_id):
+        return None
+    return DocumentStorage(settings).create_document_link(review_id)
 
 
 def delete_review(session: Session, review_id: UUID, settings: Settings) -> bool:

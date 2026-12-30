@@ -10,6 +10,7 @@ from sqlalchemy import URL
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 UPLOAD_URL_SECONDS = 5 * 60
+DOCUMENT_URL_SECONDS = 5 * 60
 
 
 @dataclass(frozen=True)

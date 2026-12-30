@@ -10,10 +10,11 @@ from app.schemas.processing import (
     Severity,
 )
 from app.schemas.receipt import Receipt, ReceiptLineItem, ReceiptPayment
-from app.schemas.upload import ReviewRequest, UploadRequest, UploadTicket
+from app.schemas.upload import DocumentLink, ReviewRequest, UploadRequest, UploadTicket
 
 __all__ = [
     "Address",
+    "DocumentLink",
     "DocumentReview",
     "DocumentType",
     "GLSuggestion",

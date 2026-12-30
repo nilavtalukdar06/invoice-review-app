@@ -14,7 +14,7 @@ from app.errors import (
     UploadNotFoundError,
 )
 from app.invoices import service
-from app.schemas import DocumentReview, ReviewRequest, UploadRequest, UploadTicket
+from app.schemas import DocumentLink, DocumentReview, ReviewRequest, UploadRequest, UploadTicket
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +49,16 @@ def create_invoice(
     except ProviderError as error:
         logger.exception("Document processing failed")
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error)) from error
+
+
+@router.get("/{review_id}/file")
+def get_invoice_file(
+    review_id: UUID, session: DatabaseSession, settings: AppSettings
+) -> DocumentLink:
+    link = service.get_document_link(session, review_id, settings)
+    if link is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Document review not found")
+    return link
 
 
 @router.delete("/{review_id}", status_code=status.HTTP_204_NO_CONTENT)

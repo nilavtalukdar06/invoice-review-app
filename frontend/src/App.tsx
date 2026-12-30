@@ -1,11 +1,29 @@
+import { Route, Routes } from "react-router";
+
+import { AppLayout } from "@/components/layout/app-layout";
+import { Page } from "@/components/layout/page";
+import { NotFound } from "@/components/not-found";
+import { AccountsPage } from "@/features/accounts/accounts-page";
+import { DocumentPage } from "@/features/documents/document-page";
+import { DocumentsPage } from "@/features/documents/documents-page";
+
 function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
-      <div className="text-center">
-        <h1 className="text-3xl font-semibold">Invoice Review Platform</h1>
-        <p className="mt-2 text-slate-500">Frontend is running.</p>
-      </div>
-    </main>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<DocumentsPage />} />
+        <Route path="documents/:id" element={<DocumentPage />} />
+        <Route path="accounts" element={<AccountsPage />} />
+        <Route
+          path="*"
+          element={
+            <Page title="Not found">
+              <NotFound title="Page not found" description="This address does not exist." />
+            </Page>
+          }
+        />
+      </Route>
+    </Routes>
   );
 }
 
