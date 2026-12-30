@@ -31,7 +31,9 @@ export function DocumentsList({ documents }: { documents: DocumentReview[] }) {
           >
             <ItemContent>
               <ItemTitle>{getTitle(document)}</ItemTitle>
-              <ItemDescription>{details.filter(Boolean).join(", ")}</ItemDescription>
+              <ItemDescription>
+                {details.filter(Boolean).join(", ")}
+              </ItemDescription>
             </ItemContent>
             <ItemActions className="flex-col items-end gap-1">
               <span className="font-medium tabular-nums">

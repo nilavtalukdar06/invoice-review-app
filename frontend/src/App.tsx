@@ -18,7 +18,10 @@ function App() {
           path="*"
           element={
             <Page title="Not found">
-              <NotFound title="Page not found" description="This address does not exist." />
+              <NotFound
+                title="Page not found"
+                description="This address does not exist."
+              />
             </Page>
           }
         />

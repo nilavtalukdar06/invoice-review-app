@@ -30,8 +30,9 @@ export function useDeleteDocument() {
   return useMutation({
     mutationFn: api.deleteDocument,
     onSuccess: (_, id) => {
-      queryClient.setQueryData<DocumentReview[]>(documentsQuery.queryKey, (documents) =>
-        documents?.filter((document) => document.id !== id),
+      queryClient.setQueryData<DocumentReview[]>(
+        documentsQuery.queryKey,
+        (documents) => documents?.filter((document) => document.id !== id),
       );
     },
     onSettled: () => {

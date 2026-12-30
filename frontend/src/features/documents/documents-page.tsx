@@ -64,8 +64,8 @@ export function DocumentsPage() {
               </EmptyMedia>
               <EmptyTitle>No documents yet</EmptyTitle>
               <EmptyDescription>
-                Upload an invoice or receipt to read its details, check it for errors and get a
-                suggested GL account.
+                Upload an invoice or receipt to read its details, check it for
+                errors and get a suggested GL account.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -115,7 +115,10 @@ function DocumentBrowser({ documents }: { documents: DocumentReview[] }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tabs value={filters.status} onValueChange={(value) => filters.set("status", value)}>
+        <Tabs
+          value={filters.status}
+          onValueChange={(value) => filters.set("status", value)}
+        >
           <TabsList aria-label="Filter by check result">
             {STATUS_TABS.map(({ value, label }) => (
               <TabsTrigger key={value} value={value}>

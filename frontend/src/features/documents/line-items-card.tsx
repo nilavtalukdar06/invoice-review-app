@@ -18,7 +18,11 @@ export function LineItemsCard({ document }: { document: DocumentReview }) {
   const totals = [
     { field: "subtotal", label: "Subtotal", amount: normalized.subtotal },
     { field: "total_tax", label: "VAT", amount: normalized.total_tax },
-    { field: "invoice_total", label: "Total", amount: normalized.invoice_total },
+    {
+      field: "invoice_total",
+      label: "Total",
+      amount: normalized.invoice_total,
+    },
   ];
   const fieldsWithErrors = getFieldsWithErrors(issues);
 
@@ -54,7 +58,9 @@ export function LineItemsCard({ document }: { document: DocumentReview }) {
                   {[item.quantity, item.unit].filter(Boolean).join(" ") || "–"}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {item.unit_price ? formatMoney(item.unit_price, currency) : "–"}
+                  {item.unit_price
+                    ? formatMoney(item.unit_price, currency)
+                    : "–"}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {item.amount ? formatMoney(item.amount, currency) : "–"}
@@ -66,7 +72,9 @@ export function LineItemsCard({ document }: { document: DocumentReview }) {
             {totals.map(({ field, label, amount }) => (
               <TableRow
                 key={field}
-                className={fieldsWithErrors.has(field) ? "text-destructive" : undefined}
+                className={
+                  fieldsWithErrors.has(field) ? "text-destructive" : undefined
+                }
               >
                 <TableCell colSpan={3}>{label}</TableCell>
                 <TableCell className="text-right tabular-nums">

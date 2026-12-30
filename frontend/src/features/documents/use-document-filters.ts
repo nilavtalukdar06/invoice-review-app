@@ -32,7 +32,11 @@ export function useDocumentFilters(documents: DocumentReview[]) {
 
   const matches = documents.filter((document) => {
     const { normalized, file_name } = document;
-    const text = [normalized.vendor_name, normalized.invoice_number, file_name].join("\n");
+    const text = [
+      normalized.vendor_name,
+      normalized.invoice_number,
+      file_name,
+    ].join("\n");
     return (
       (status === "all" || getStatus(document).status === status) &&
       (type === "all" || normalized.document_type === type) &&
@@ -41,7 +45,10 @@ export function useDocumentFilters(documents: DocumentReview[]) {
   });
 
   const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, Math.trunc(Number(get("page"))) || 1), pageCount);
+  const page = Math.min(
+    Math.max(1, Math.trunc(Number(get("page"))) || 1),
+    pageCount,
+  );
   const start = (page - 1) * PAGE_SIZE;
 
   return {

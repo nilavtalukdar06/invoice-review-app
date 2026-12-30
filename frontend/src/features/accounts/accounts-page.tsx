@@ -7,8 +7,19 @@ import { SearchInput } from "@/components/search-input";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
 import {
   Table,
   TableBody,
@@ -25,7 +36,9 @@ export function AccountsPage() {
   const { data, error, refetch } = useQuery(accountsQuery);
   const [search, setSearch] = useState("");
   const term = search.trim().toLowerCase();
-  const accounts = data?.filter(({ code, name }) => `${code} ${name}`.toLowerCase().includes(term));
+  const accounts = data?.filter(({ code, name }) =>
+    `${code} ${name}`.toLowerCase().includes(term),
+  );
 
   return (
     <Page title="GL accounts">
@@ -35,7 +48,11 @@ export function AccountsPage() {
       />
       {accounts ? (
         <>
-          <SearchInput label="Search code or name" value={search} onChange={setSearch} />
+          <SearchInput
+            label="Search code or name"
+            value={search}
+            onChange={setSearch}
+          />
           {accounts.length > 0 ? (
             <AccountList accounts={accounts} />
           ) : (

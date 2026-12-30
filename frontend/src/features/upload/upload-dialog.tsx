@@ -67,7 +67,8 @@ export function UploadDialog() {
         <DialogHeader>
           <DialogTitle>Upload documents</DialogTitle>
           <DialogDescription>
-            Each file must hold one invoice or receipt. Uploads continue if you close this window.
+            Each file must hold one invoice or receipt. Uploads continue if you
+            close this window.
           </DialogDescription>
         </DialogHeader>
         <DropZone />
@@ -99,7 +100,11 @@ function DropZone() {
   }
 
   return (
-    <Empty className="border" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
+    <Empty
+      className="border"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={handleDrop}
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <FileUpIcon />
@@ -137,7 +142,9 @@ function UploadItem({ upload }: { upload: Upload }) {
       </ItemMedia>
       <ItemContent className="min-w-0">
         <ItemTitle className="wrap-anywhere">{file.name}</ItemTitle>
-        <ItemDescription className={state.status === "failed" ? "text-destructive" : undefined}>
+        <ItemDescription
+          className={state.status === "failed" ? "text-destructive" : undefined}
+        >
           {describe(state)}
         </ItemDescription>
       </ItemContent>

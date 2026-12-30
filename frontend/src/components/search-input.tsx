@@ -1,6 +1,10 @@
 import { SearchIcon } from "lucide-react";
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 
 interface SearchInputProps {
   label: string;

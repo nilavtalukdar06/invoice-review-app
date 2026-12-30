@@ -43,7 +43,11 @@ function publish(next: Upload[]) {
 }
 
 function update(id: string, change: Partial<Upload>) {
-  publish(uploads.map((upload) => (upload.id === id ? { ...upload, ...change } : upload)));
+  publish(
+    uploads.map((upload) =>
+      upload.id === id ? { ...upload, ...change } : upload,
+    ),
+  );
 }
 
 export function useUploads(): Upload[] {
@@ -85,10 +89,12 @@ export function clearFinished() {
 
 function startNext() {
   const running = uploads.filter(
-    ({ state }) => state.status === "uploading" || state.status === "processing",
+    ({ state }) =>
+      state.status === "uploading" || state.status === "processing",
   ).length;
   const next = uploads.filter(({ state }) => state.status === "queued");
-  for (const upload of next.slice(0, Math.max(0, MAX_ACTIVE - running))) void run(upload);
+  for (const upload of next.slice(0, Math.max(0, MAX_ACTIVE - running)))
+    void run(upload);
 }
 
 async function run({ id, file, uploadId }: Upload) {
@@ -102,12 +108,18 @@ async function run({ id, file, uploadId }: Upload) {
       uploadId = ticket.upload_id;
     }
     update(id, { uploadId, state: { status: "processing" } });
-    const review = await createReview(uploadId, file.name.slice(-MAX_NAME_LENGTH));
+    const review = await createReview(
+      uploadId,
+      file.name.slice(-MAX_NAME_LENGTH),
+    );
     update(id, { state: { status: "done", review } });
-    toast.success(`${file.name} is ready`, { description: getStatus(review).label });
+    toast.success(`${file.name} is ready`, {
+      description: getStatus(review).label,
+    });
     void queryClient.invalidateQueries({ queryKey: documentsQuery.queryKey });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "The upload failed.";
+    const message =
+      error instanceof Error ? error.message : "The upload failed.";
     const status = error instanceof ApiError ? error.status : null;
     update(id, {
       // The server no longer has the file after a 404, so a retry must send it again.
@@ -120,13 +132,19 @@ async function run({ id, file, uploadId }: Upload) {
   }
 }
 
-async function createReview(uploadId: string, fileName: string): Promise<DocumentReview> {
+async function createReview(
+  uploadId: string,
+  fileName: string,
+): Promise<DocumentReview> {
   try {
     return await api.createDocument(uploadId, fileName);
   } catch (error) {
     // An earlier attempt finished on the server, but its response was lost.
     if (error instanceof ApiError && error.status === 409) {
-      const documents = await queryClient.fetchQuery({ ...documentsQuery, staleTime: 0 });
+      const documents = await queryClient.fetchQuery({
+        ...documentsQuery,
+        staleTime: 0,
+      });
       const review = documents.find((document) => document.id === uploadId);
       if (review) return review;
     }

@@ -59,7 +59,13 @@ export function DocumentPreview({ document }: { document: DocumentReview }) {
 }
 
 /** Keeps the first link, because a renewed one would reload the file while it is being read. */
-function PreviewFrame({ document, url }: { document: DocumentReview; url: string }) {
+function PreviewFrame({
+  document,
+  url,
+}: {
+  document: DocumentReview;
+  url: string;
+}) {
   const [initialUrl] = useState(url);
   const label = `Preview of ${document.file_name}`;
   return document.media_type === "application/pdf" ? (

@@ -29,9 +29,13 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const detail =
-      typeof body === "object" && body !== null && "detail" in body ? body.detail : null;
+      typeof body === "object" && body !== null && "detail" in body
+        ? body.detail
+        : null;
     throw new ApiError(
-      typeof detail === "string" ? detail : `The request failed (${response.status}).`,
+      typeof detail === "string"
+        ? detail
+        : `The request failed (${response.status}).`,
       response.status,
     );
   }
@@ -52,16 +56,23 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const api = {
-  listDocuments: (signal?: AbortSignal) => getJson<DocumentReview[]>("/api/invoices", signal),
+  listDocuments: (signal?: AbortSignal) =>
+    getJson<DocumentReview[]>("/api/invoices", signal),
   getDocumentLink: (id: string, signal?: AbortSignal) =>
     getJson<DocumentLink>(`/api/invoices/${id}/file`, signal),
   deleteDocument: async (id: string) => {
     await send(`/api/invoices/${id}`, { method: "DELETE" });
   },
   createUpload: (mediaType: MediaType, size: number) =>
-    postJson<UploadTicket>("/api/invoices/uploads", { media_type: mediaType, size }),
+    postJson<UploadTicket>("/api/invoices/uploads", {
+      media_type: mediaType,
+      size,
+    }),
   createDocument: (uploadId: string, fileName: string) =>
-    postJson<DocumentReview>("/api/invoices", { upload_id: uploadId, file_name: fileName }),
+    postJson<DocumentReview>("/api/invoices", {
+      upload_id: uploadId,
+      file_name: fileName,
+    }),
   listAccounts: (signal?: AbortSignal) =>
     getJson<GLAccount[]>("/api/accounting/gl-accounts", signal),
 };

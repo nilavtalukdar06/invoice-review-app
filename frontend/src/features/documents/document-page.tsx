@@ -26,7 +26,8 @@ export function DocumentPage() {
   const { data, error, isFetching, refetch } = useDocuments();
   const document = data?.find((candidate) => candidate.id === id);
 
-  if (document) return <DocumentDetails key={document.id} document={document} />;
+  if (document)
+    return <DocumentDetails key={document.id} document={document} />;
   if (data && !isFetching) {
     return (
       <Page title="Not found" parent={PARENT}>
@@ -46,7 +47,11 @@ export function DocumentPage() {
           onRetry={() => void refetch()}
         />
       ) : (
-        <div role="status" aria-label="Loading document" className="flex flex-col gap-4">
+        <div
+          role="status"
+          aria-label="Loading document"
+          className="flex flex-col gap-4"
+        >
           <Skeleton className="h-8 w-64" />
           <div className="grid gap-4 lg:grid-cols-2">
             <Skeleton className="h-96" />
@@ -65,11 +70,16 @@ function DocumentDetails({ document }: { document: DocumentReview }) {
   const type = TYPE_LABELS[normalized.document_type];
 
   return (
-    <Page title={normalized.invoice_number ?? document.file_name} parent={PARENT}>
+    <Page
+      title={normalized.invoice_number ?? document.file_name}
+      parent={PARENT}
+    >
       <PageHeading
         title={getTitle(document)}
         description={
-          normalized.invoice_number ? `${type} ${normalized.invoice_number}` : document.file_name
+          normalized.invoice_number
+            ? `${type} ${normalized.invoice_number}`
+            : document.file_name
         }
         badges={
           <>

@@ -2,10 +2,14 @@ import type { DocumentReview, Issue, IssueCode } from "@/types/api";
 
 export type DocumentStatus = "errors" | "warnings" | "passed";
 
-export function getStatus({ issues }: DocumentReview): { status: DocumentStatus; label: string } {
+export function getStatus({ issues }: DocumentReview): {
+  status: DocumentStatus;
+  label: string;
+} {
   const errors = issues.filter((issue) => issue.severity === "error").length;
   if (errors > 0) return { status: "errors", label: count(errors, "error") };
-  if (issues.length > 0) return { status: "warnings", label: count(issues.length, "warning") };
+  if (issues.length > 0)
+    return { status: "warnings", label: count(issues.length, "warning") };
   return { status: "passed", label: "Passed" };
 }
 
@@ -14,7 +18,11 @@ function count(number: number, noun: string): string {
 }
 
 export function getFieldsWithErrors(issues: Issue[]): Set<string> {
-  return new Set(issues.filter(({ severity }) => severity === "error").map(({ field }) => field));
+  return new Set(
+    issues
+      .filter(({ severity }) => severity === "error")
+      .map(({ field }) => field),
+  );
 }
 
 export function getTitle({ normalized, file_name }: DocumentReview): string {

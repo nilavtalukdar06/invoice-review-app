@@ -53,7 +53,9 @@ export function AppSidebar() {
               <ReceiptTextIcon />
               <div className="flex flex-col">
                 <span className="font-medium">Invoice Review</span>
-                <span className="text-xs text-muted-foreground">Northstar Facilities</span>
+                <span className="text-xs text-muted-foreground">
+                  Northstar Facilities
+                </span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -79,7 +81,9 @@ export function AppSidebar() {
                     <Icon />
                     <span>{label}</span>
                   </SidebarMenuButton>
-                  {count !== undefined && <SidebarMenuBadge>{count}</SidebarMenuBadge>}
+                  {count !== undefined && (
+                    <SidebarMenuBadge>{count}</SidebarMenuBadge>
+                  )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

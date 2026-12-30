@@ -30,7 +30,9 @@ export function Page({ title, parent, children }: PageProps) {
             {parent && (
               <>
                 <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link to={parent.to} />}>{parent.label}</BreadcrumbLink>
+                  <BreadcrumbLink render={<Link to={parent.to} />}>
+                    {parent.label}
+                  </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
               </>
@@ -54,15 +56,24 @@ interface PageHeadingProps {
   actions?: ReactNode;
 }
 
-export function PageHeading({ title, description, badges, actions }: PageHeadingProps) {
+export function PageHeading({
+  title,
+  description,
+  badges,
+  actions,
+}: PageHeadingProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
+            {title}
+          </h1>
           {badges}
         </div>
-        <p className="text-sm text-muted-foreground wrap-anywhere">{description}</p>
+        <p className="text-sm text-muted-foreground wrap-anywhere">
+          {description}
+        </p>
       </div>
       {actions}
     </div>

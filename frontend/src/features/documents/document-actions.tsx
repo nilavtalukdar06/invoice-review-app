@@ -20,7 +20,11 @@ export function DocumentActions({ document }: { document: DocumentReview }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon" aria-label={`Actions for ${document.file_name}`} />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Actions for ${document.file_name}`}
+            />
           }
         >
           <EllipsisIcon />
@@ -30,7 +34,10 @@ export function DocumentActions({ document }: { document: DocumentReview }) {
             <EyeIcon />
             View
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteOpen(true)}>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setIsDeleteOpen(true)}
+          >
             <Trash2Icon />
             Delete
           </DropdownMenuItem>

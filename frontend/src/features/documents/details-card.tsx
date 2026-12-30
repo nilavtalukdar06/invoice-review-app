@@ -1,4 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { formatDate, NOT_FOUND } from "@/lib/format";
 import type { DocumentReview } from "@/types/api";
 import { getFieldsWithErrors } from "./status";
@@ -10,28 +16,65 @@ export function DetailsCard({ document }: { document: DocumentReview }) {
   const fields =
     normalized.document_type === "invoice"
       ? [
-          { key: "vendor_name", label: "Supplier", value: normalized.vendor_name },
-          { key: "vendor_vat_id", label: "Supplier VAT ID", value: normalized.vendor_vat_id },
-          { key: "customer_name", label: "Customer", value: normalized.customer_name },
-          { key: "customer_vat_id", label: "Customer VAT ID", value: normalized.customer_vat_id },
-          { key: "invoice_number", label: "Invoice number", value: normalized.invoice_number },
-          { key: "purchase_order", label: "Purchase order", value: normalized.purchase_order },
+          {
+            key: "vendor_name",
+            label: "Supplier",
+            value: normalized.vendor_name,
+          },
+          {
+            key: "vendor_vat_id",
+            label: "Supplier VAT ID",
+            value: normalized.vendor_vat_id,
+          },
+          {
+            key: "customer_name",
+            label: "Customer",
+            value: normalized.customer_name,
+          },
+          {
+            key: "customer_vat_id",
+            label: "Customer VAT ID",
+            value: normalized.customer_vat_id,
+          },
+          {
+            key: "invoice_number",
+            label: "Invoice number",
+            value: normalized.invoice_number,
+          },
+          {
+            key: "purchase_order",
+            label: "Purchase order",
+            value: normalized.purchase_order,
+          },
           {
             key: "invoice_date",
             label: "Invoice date",
             value: formatDate(normalized.invoice_date),
           },
-          { key: "due_date", label: "Due date", value: formatDate(normalized.due_date) },
+          {
+            key: "due_date",
+            label: "Due date",
+            value: formatDate(normalized.due_date),
+          },
         ]
       : [
-          { key: "vendor_name", label: "Merchant", value: normalized.vendor_name },
+          {
+            key: "vendor_name",
+            label: "Merchant",
+            value: normalized.vendor_name,
+          },
           {
             key: "invoice_date",
             label: "Transaction date",
             value: formatDate(normalized.invoice_date),
           },
         ];
-  if (vendorAddress) fields.push({ key: "vendor_address", label: "Address", value: vendorAddress });
+  if (vendorAddress)
+    fields.push({
+      key: "vendor_address",
+      label: "Address",
+      value: vendorAddress,
+    });
 
   const fieldsWithErrors = getFieldsWithErrors(document.issues);
 

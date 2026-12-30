@@ -1,4 +1,8 @@
-import { CircleAlertIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { DocumentReview } from "@/types/api";

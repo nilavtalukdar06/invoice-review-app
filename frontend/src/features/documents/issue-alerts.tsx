@@ -6,7 +6,9 @@ import { ISSUE_TITLES } from "./status";
 
 export function IssueAlerts({ issues }: { issues: Issue[] }) {
   if (issues.length === 0) return null;
-  const errorsFirst = issues.toSorted((a, b) => a.severity.localeCompare(b.severity));
+  const errorsFirst = issues.toSorted((a, b) =>
+    a.severity.localeCompare(b.severity),
+  );
 
   return (
     <div className="flex flex-col gap-2">

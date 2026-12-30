@@ -12,7 +12,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 
-export function NotFound({ title, description }: { title: string; description: string }) {
+export function NotFound({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
   return (
     <Empty>
       <EmptyHeader>

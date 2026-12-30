@@ -44,13 +44,16 @@ export function DeleteDocumentDialog({
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => !isPending && onOpenChange(next)}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this document?</AlertDialogTitle>
           <AlertDialogDescription className="wrap-anywhere">
-            This permanently deletes {document.file_name} and everything read from it. You can’t
-            undo this.
+            This permanently deletes {document.file_name} and everything read
+            from it. You can’t undo this.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -38,17 +38,30 @@ export function DocumentsTable({ documents }: { documents: DocumentReview[] }) {
           return (
             <TableRow key={document.id}>
               <TableCell className="max-w-64 pl-4">
-                <Link to={`/documents/${document.id}`} className="flex flex-col">
-                  <span className="truncate font-medium">{getTitle(document)}</span>
-                  <span className="truncate text-muted-foreground">{document.file_name}</span>
+                <Link
+                  to={`/documents/${document.id}`}
+                  className="flex flex-col"
+                >
+                  <span className="truncate font-medium">
+                    {getTitle(document)}
+                  </span>
+                  <span className="truncate text-muted-foreground">
+                    {document.file_name}
+                  </span>
                 </Link>
               </TableCell>
               <TableCell>{normalized.invoice_number ?? <Missing />}</TableCell>
               <TableCell>
-                <Badge variant="outline">{TYPE_LABELS[normalized.document_type]}</Badge>
+                <Badge variant="outline">
+                  {TYPE_LABELS[normalized.document_type]}
+                </Badge>
               </TableCell>
               <TableCell>
-                {normalized.invoice_date ? formatDate(normalized.invoice_date) : <Missing />}
+                {normalized.invoice_date ? (
+                  formatDate(normalized.invoice_date)
+                ) : (
+                  <Missing />
+                )}
               </TableCell>
               <TableCell className="text-right tabular-nums">
                 {normalized.invoice_total ? (

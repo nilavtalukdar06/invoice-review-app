@@ -9,5 +9,8 @@ function subscribe(onChange: () => void) {
 }
 
 export function useIsMobile() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches);
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(QUERY).matches,
+  );
 }
