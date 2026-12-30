@@ -45,8 +45,6 @@ class Issue(Schema):
 
 
 class GLSuggestion(Schema):
-    """A proposal for the reviewer, who makes the final choice."""
-
     account: GLAccount | None
     reason: str
 
@@ -59,14 +57,10 @@ class ProcessedDocument(Schema):
 
 
 class DocumentReview(ProcessedDocument):
-    """A processed document as stored, with its review."""
-
     id: UUID
     file_name: str
     media_type: MediaType
     created_at: datetime
     status: ReviewStatus
     gl_account: GLAccount | None
-    """The reviewer's choice, or the suggestion if the reviewer made none."""
     history: list[ReviewEvent]
-    """Review actions, oldest first."""

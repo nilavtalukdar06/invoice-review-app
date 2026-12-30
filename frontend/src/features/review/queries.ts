@@ -12,7 +12,6 @@ interface ReviewActionOptions<Input> {
   onClose?: () => void;
 }
 
-/** Run a review action. Its `error` holds only problems that the reviewer can fix and resubmit. */
 export function useReviewAction<Input = void>({
   action,
   successMessage,
@@ -21,7 +20,6 @@ export function useReviewAction<Input = void>({
   const { mutate, isPending, error } = useMutation({
     mutationFn: action,
     onSuccess: async (updated) => {
-      // A refetch that started earlier would bring back the old state.
       await queryClient.cancelQueries({ queryKey: documentsQuery.queryKey });
       queryClient.setQueryData<DocumentReview[]>(
         documentsQuery.queryKey,
@@ -43,7 +41,6 @@ export function useReviewAction<Input = void>({
   return { run: mutate, isPending, error: isOutdated(error) ? null : error };
 }
 
-/** The document was changed or deleted elsewhere, for example in another tab. */
 function isOutdated(error: Error | null): error is ApiError {
   return (
     error instanceof ApiError && (error.status === 409 || error.status === 404)

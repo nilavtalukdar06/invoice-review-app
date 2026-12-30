@@ -13,8 +13,6 @@ class UploadRequest(Schema):
 
 
 class UploadTicket(Schema):
-    """Permission to PUT one file straight to S3."""
-
     upload_id: UUID
     url: str
     headers: dict[str, str] = Field(description="Send these headers with the PUT")
@@ -22,8 +20,6 @@ class UploadTicket(Schema):
 
 
 class DocumentLink(Schema):
-    """Permission to GET one stored file straight from S3."""
-
     url: str
     expires_at: datetime
 

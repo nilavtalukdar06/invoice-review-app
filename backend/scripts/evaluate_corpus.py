@@ -40,9 +40,7 @@ def main() -> int:
     args = parser.parse_args()
 
     manifest = json.loads((SAMPLES / "manifest.json").read_text(encoding="utf-8"))
-    history = [
-        (d["filename"], NormalizedDocument.model_validate(d["expected"])) for d in manifest
-    ]
+    history = [(d["filename"], NormalizedDocument.model_validate(d["expected"])) for d in manifest]
     positions = {d["filename"]: index for index, d in enumerate(manifest)}
     if args.prefixes:
         manifest = [d for d in manifest if d["filename"].startswith(tuple(args.prefixes))]

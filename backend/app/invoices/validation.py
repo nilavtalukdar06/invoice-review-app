@@ -46,7 +46,6 @@ def validate_document(document: NormalizedDocument, policy: ReviewPolicy) -> lis
 def check_duplicate(
     document: NormalizedDocument, earlier: Iterable[tuple[str, NormalizedDocument]]
 ) -> list[Issue]:
-    """Report an invoice that matches an earlier one. Earlier documents come with a file name."""
     for file_name, other in earlier:
         if _is_same_invoice(document, other):
             return [
@@ -61,10 +60,6 @@ def check_duplicate(
 
 
 def canonical_vat_id(vat_id: str) -> str | None:
-    """Return the standard form of an EU VAT ID, or None if its format or check digits are wrong.
-
-    This is an offline check. It does not show that the number is registered.
-    """
     try:
         return vat.validate(vat_id)
     except ValidationError:
@@ -87,7 +82,6 @@ def _is_same_invoice(document: NormalizedDocument, other: NormalizedDocument) ->
 
 
 def _comparable(text: str | None) -> str:
-    """Ignore case and spacing, which can differ between two scans of one document."""
     return "".join((text or "").split()).casefold()
 
 

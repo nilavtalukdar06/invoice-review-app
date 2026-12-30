@@ -17,7 +17,6 @@ def get_engine() -> Engine:
 
 
 def create_tables() -> None:
-    """Create missing tables. Existing tables are not altered."""
     Base.metadata.create_all(get_engine())
 
 

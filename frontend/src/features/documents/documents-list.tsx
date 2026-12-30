@@ -15,7 +15,6 @@ import type { DocumentReview } from "@/types/api";
 import { getTitle, TYPE_LABELS } from "./status";
 import { StatusBadge } from "./status-badge";
 
-/** The documents on a narrow screen, where the table does not fit. */
 export function DocumentsList({ documents }: { documents: DocumentReview[] }) {
   return (
     <ItemGroup>

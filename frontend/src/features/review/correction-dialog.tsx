@@ -173,7 +173,6 @@ function CorrectionForm({
 }
 
 function getMailLink({ to, subject, body }: CorrectionEmail): string {
-  // Mail links need CRLF line breaks.
   const text = body.replace(/\r?\n/g, "\r\n");
   return `mailto:${encodeURIComponent(to.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }

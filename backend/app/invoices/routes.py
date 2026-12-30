@@ -115,7 +115,6 @@ def delete_invoice(review_id: UUID, session: DatabaseSession, settings: AppSetti
 
 
 def _run[T](action: Callable[[], T | None]) -> T:
-    """Run a review action and turn its errors into HTTP responses."""
     try:
         result = action()
     except ReviewStateError as error:

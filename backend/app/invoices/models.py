@@ -22,8 +22,6 @@ class DocumentReviewRow(Base):
 
 
 class ReviewEventRow(Base):
-    """One action of a reviewer. Rows are only added, and are deleted with their review."""
-
     __tablename__ = "review_events"
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)

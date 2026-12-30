@@ -1,5 +1,3 @@
-"""The rules of the review step. The state of a review follows from its events."""
-
 from collections.abc import Iterable
 
 from app.accounting.catalog import GL_CATALOG, GLAccount
@@ -45,7 +43,6 @@ def current_account(suggested: GLAccount | None, events: Iterable[ReviewEvent]) 
 def decide(
     review: DocumentReview, request: DecisionRequest, approved_duplicates: list[Issue]
 ) -> ReviewAction:
-    """Approve or reject. Approved duplicates are matches with documents approved earlier."""
     _require_open(review)
     if request.decision is ReviewActionType.REJECTED:
         if request.reason is None:

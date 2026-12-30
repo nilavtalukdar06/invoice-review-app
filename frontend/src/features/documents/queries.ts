@@ -15,7 +15,6 @@ export function useDocuments() {
   return useQuery(documentsQuery);
 }
 
-/** Links last five minutes, so they are renewed earlier and never reused from the cache. */
 export function useDocumentLink(id: string) {
   return useQuery({
     queryKey: ["document-link", id],

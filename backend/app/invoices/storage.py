@@ -8,8 +8,6 @@ from app.schemas import DocumentLink, MediaType, UploadTicket
 
 
 class DocumentStorage:
-    """Clients can write only to incoming/. Reviewed files are kept under documents/."""
-
     def __init__(self, settings: Settings) -> None:
         self._bucket = S3Bucket(settings)
 

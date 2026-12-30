@@ -23,7 +23,6 @@ export function formatMoney(
   return new Intl.NumberFormat(LOCALE, digits).format(Number(amount));
 }
 
-/** Format a YYYY-MM-DD date without moving it to another day in the local time zone. */
 export function formatDate(date: string | null): string {
   if (date === null) return NOT_FOUND;
   const [year, month, day] = date.split("-").map(Number);

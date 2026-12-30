@@ -13,7 +13,6 @@ const DEFAULTS = {
 };
 type FilterName = keyof typeof DEFAULTS;
 
-/** Filters live in the URL, so that Back returns to the same view. */
 export function useDocumentFilters(documents: DocumentReview[]) {
   const [params, setParams] = useSearchParams();
   const get = (name: FilterName) => params.get(name) ?? DEFAULTS[name];
@@ -66,7 +65,6 @@ export function useDocumentFilters(documents: DocumentReview[]) {
     search,
     set,
     isNarrowed: checks !== "all" || type !== "all" || term !== "",
-    /** Clear everything except the selected tab. */
     clear: () => setParams(review === DEFAULTS.review ? {} : { review }),
     page,
     pageCount,

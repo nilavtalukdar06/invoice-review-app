@@ -29,6 +29,7 @@ FieldMap = Mapping[str, tuple[str, Converter]]
 
 NUMBER = r"\d+(?:[.,]\d+)?"
 
+
 class AzureDocumentExtractor:
     def __init__(self, settings: Settings) -> None:
         self._client = DocumentIntelligenceClient(
@@ -113,7 +114,6 @@ def _country(field: DocumentField) -> str | None:
 
 
 def _plain(number: Decimal) -> Decimal:
-    """Drop trailing zeros without turning 20 into 2E+1."""
     whole = number.to_integral_value()
     return whole if number == whole else number.normalize()
 

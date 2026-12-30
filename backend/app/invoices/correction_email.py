@@ -1,7 +1,6 @@
 from app.config import COMPANY_NAME, ReviewPolicy
 from app.schemas import CorrectionDraft, DocumentReview, Issue, IssueCode
 
-# Issues that are missing here are about our own processing, so the supplier cannot fix them.
 REQUESTS = {
     IssueCode.VENDOR_NAME_REQUIRED: "Add your company name.",
     IssueCode.VENDOR_VAT_ID_REQUIRED: "Add your VAT ID.",

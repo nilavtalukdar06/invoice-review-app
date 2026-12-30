@@ -13,7 +13,6 @@ function isMediaType(type: string): type is MediaType {
   return MEDIA_TYPES.includes(type);
 }
 
-/** Return why the API would refuse the file, or null if it can be uploaded. */
 export function findProblem(file: File): string | null {
   if (!isMediaType(file.type))
     return "Only PDF, PNG and JPEG files can be uploaded.";
@@ -28,7 +27,6 @@ export function getMediaType(file: File): MediaType {
   return file.type;
 }
 
-/** PUT the file to S3. Uses XMLHttpRequest because fetch does not report upload progress. */
 export function putFile(
   file: File,
   ticket: UploadTicket,

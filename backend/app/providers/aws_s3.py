@@ -14,8 +14,6 @@ REQUEST_TIMEOUT_SECONDS = 30
 
 
 class S3Bucket:
-    """One private bucket. Every request, including our own, uses a presigned URL."""
-
     def __init__(self, settings: Settings) -> None:
         self._region = settings.aws_region
         self._access_key_id = settings.aws_access_key_id
@@ -26,7 +24,6 @@ class S3Bucket:
     def presign(
         self, method: str, key: str, expires_in: int, headers: Mapping[str, str] | None = None
     ) -> str:
-        """Sign a URL with AWS Signature Version 4. The caller must send exactly these headers."""
         now = datetime.now(UTC)
         timestamp = now.strftime("%Y%m%dT%H%M%SZ")
         scope = f"{now:%Y%m%d}/{self._region}/s3/aws4_request"
@@ -60,7 +57,6 @@ class S3Bucket:
         return f"https://{self._host}{path}?{query}&X-Amz-Signature={signature}"
 
     def get(self, key: str) -> tuple[bytes, str] | None:
-        """Return the object's content and content type, or None if it does not exist."""
         try:
             return self._send("GET", key)
         except ProviderError as error:
@@ -72,7 +68,6 @@ class S3Bucket:
         self._send("PUT", key, content, {"Content-Type": content_type})
 
     def delete(self, key: str) -> None:
-        """Delete an object. S3 also reports success if it does not exist."""
         self._send("DELETE", key)
 
     def _send(

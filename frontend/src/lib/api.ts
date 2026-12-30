@@ -14,7 +14,6 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 export class ApiError extends Error {
   readonly status: number | null;
 
-  /** A null status means that the server could not be reached. */
   constructor(message: string, status: number | null) {
     super(message);
     this.name = "ApiError";

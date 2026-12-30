@@ -67,7 +67,6 @@ def create_upload(request: UploadRequest, settings: Settings) -> UploadTicket:
 
 
 def create_review(session: Session, request: ReviewRequest, settings: Settings) -> DocumentReview:
-    """Process an uploaded file and store the review under the upload's ID."""
     repository = DocumentReviewRepository(session)
     storage = DocumentStorage(settings)
     review_id = request.upload_id
@@ -85,7 +84,6 @@ def create_review(session: Session, request: ReviewRequest, settings: Settings) 
         raise
 
     repository.lock_for_adding()
-    # A corrected invoice often keeps the number of the one it replaces.
     earlier = [
         (review.file_name, review.normalized)
         for review in repository.list_newest_first()
@@ -104,18 +102,15 @@ def create_review(session: Session, request: ReviewRequest, settings: Settings) 
 
 
 def get_document_link(session: Session, review_id: UUID, settings: Settings) -> DocumentLink | None:
-    """Return a temporary link to the original file, or None if the review does not exist."""
     if not DocumentReviewRepository(session).exists(review_id):
         return None
     return DocumentStorage(settings).create_document_link(review_id)
 
 
 def decide(session: Session, review_id: UUID, request: DecisionRequest) -> DocumentReview | None:
-    """Approve or reject a document. Return None if it does not exist."""
     repository = DocumentReviewRepository(session)
     is_approval = request.decision is ReviewActionType.APPROVED
     if is_approval:
-        # Without this lock, two duplicates could be approved at the same time.
         repository.lock_for_adding()
 
     def build(review: DocumentReview) -> ReviewAction:
@@ -150,14 +145,12 @@ def get_correction_draft(session: Session, review_id: UUID) -> CorrectionDraft |
 def record_correction_email(
     session: Session, review_id: UUID, email: CorrectionEmail
 ) -> DocumentReview | None:
-    """Record an email that the reviewer sent. This does not send it."""
     return _act(session, review_id, lambda review: rules.request_correction(review, email))
 
 
 def _act(
     session: Session, review_id: UUID, build: Callable[[DocumentReview], ReviewAction]
 ) -> DocumentReview | None:
-    """Add an action to a review, one at a time. Return None if the review does not exist."""
     repository = DocumentReviewRepository(session)
     review = repository.get(review_id, for_update=True)
     if review is None:
@@ -169,7 +162,6 @@ def _act(
 
 
 def delete_review(session: Session, review_id: UUID, settings: Settings) -> bool:
-    """Delete a review and its file. Return False if the review does not exist."""
     if not DocumentReviewRepository(session).delete(review_id):
         return False
     DocumentStorage(settings).delete_document(review_id)
@@ -178,7 +170,6 @@ def delete_review(session: Session, review_id: UUID, settings: Settings) -> bool
 
 
 def _clean_up(delete: Callable[[UUID], None], file_id: UUID) -> None:
-    """Delete a leftover file without hiding the outcome of the request."""
     try:
         delete(file_id)
     except ProviderError:

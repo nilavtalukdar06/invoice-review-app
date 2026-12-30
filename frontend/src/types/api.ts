@@ -23,7 +23,6 @@ export type IssueCode =
   | "totals_not_checked"
   | "low_confidence";
 
-// The API sends decimals as strings so that no precision is lost.
 export type DecimalString = string;
 
 export interface Address {
@@ -108,9 +107,7 @@ export interface DocumentReview {
   issues: Issue[];
   gl_suggestion: GLSuggestion;
   status: ReviewStatus;
-  /** The reviewer's choice, or the suggestion if the reviewer made none. */
   gl_account: GLAccount | null;
-  /** Review actions, oldest first. */
   history: ReviewEvent[];
 }
 

@@ -21,12 +21,10 @@ export type UploadState =
 export interface Upload {
   id: string;
   file: File;
-  /** Set once the file is in storage, so that a retry does not send it again. */
   uploadId: string | null;
   state: UploadState;
 }
 
-// Kept outside React, so uploads continue while the dialog is closed or the page changes.
 let uploads: Upload[] = [];
 const listeners = new Set<() => void>();
 
@@ -122,7 +120,6 @@ async function run({ id, file, uploadId }: Upload) {
       error instanceof Error ? error.message : "The upload failed.";
     const status = error instanceof ApiError ? error.status : null;
     update(id, {
-      // The server no longer has the file after a 404, so a retry must send it again.
       ...(status === 404 && { uploadId: null }),
       state: { status: "failed", message, canRetry: status !== 422 },
     });
@@ -139,7 +136,6 @@ async function createReview(
   try {
     return await api.createDocument(uploadId, fileName);
   } catch (error) {
-    // An earlier attempt finished on the server, but its response was lost.
     if (error instanceof ApiError && error.status === 409) {
       const documents = await queryClient.fetchQuery({
         ...documentsQuery,

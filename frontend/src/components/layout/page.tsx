@@ -18,7 +18,6 @@ interface PageProps {
   children: ReactNode;
 }
 
-/** The top bar with breadcrumbs, and the page content below it. */
 export function Page({ title, parent, children }: PageProps) {
   return (
     <>

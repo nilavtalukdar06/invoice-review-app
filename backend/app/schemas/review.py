@@ -39,8 +39,6 @@ class CorrectionDraft(Schema):
 
 
 class CorrectionEmail(Schema):
-    """An email to the supplier, as the reviewer sent it."""
-
     to: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     subject: str = Field(min_length=1, max_length=200, pattern=r"^[^\r\n]+$")
     body: str = Field(min_length=1, max_length=10_000)
@@ -54,8 +52,6 @@ class ReviewAction(Schema):
 
 
 class ReviewEvent(ReviewAction):
-    """An action as stored."""
-
     created_at: datetime
 
 

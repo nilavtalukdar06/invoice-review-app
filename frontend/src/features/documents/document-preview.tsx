@@ -58,7 +58,6 @@ export function DocumentPreview({ document }: { document: DocumentReview }) {
   );
 }
 
-/** Keeps the first link, because a renewed one would reload the file while it is being read. */
 function PreviewFrame({
   document,
   url,
