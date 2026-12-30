@@ -1,4 +1,7 @@
 import type {
+  CorrectionDraft,
+  CorrectionEmail,
+  Decision,
   DocumentLink,
   DocumentReview,
   GLAccount,
@@ -46,9 +49,13 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await send(path, { signal })).json();
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function sendJson<T>(
+  method: "POST" | "PUT",
+  path: string,
+  body?: unknown,
+): Promise<T> {
   const response = await send(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -64,15 +71,35 @@ export const api = {
     await send(`/api/invoices/${id}`, { method: "DELETE" });
   },
   createUpload: (mediaType: MediaType, size: number) =>
-    postJson<UploadTicket>("/api/invoices/uploads", {
+    sendJson<UploadTicket>("POST", "/api/invoices/uploads", {
       media_type: mediaType,
       size,
     }),
   createDocument: (uploadId: string, fileName: string) =>
-    postJson<DocumentReview>("/api/invoices", {
+    sendJson<DocumentReview>("POST", "/api/invoices", {
       upload_id: uploadId,
       file_name: fileName,
     }),
+  decide: (id: string, decision: Decision, reason: string) =>
+    sendJson<DocumentReview>("POST", `/api/invoices/${id}/decision`, {
+      decision,
+      reason,
+    }),
+  reopen: (id: string) =>
+    sendJson<DocumentReview>("POST", `/api/invoices/${id}/reopen`),
+  changeGLAccount: (id: string, accountCode: string, reason: string) =>
+    sendJson<DocumentReview>("PUT", `/api/invoices/${id}/gl-account`, {
+      account_code: accountCode,
+      reason,
+    }),
+  getCorrectionDraft: (id: string, signal?: AbortSignal) =>
+    getJson<CorrectionDraft>(`/api/invoices/${id}/correction-email`, signal),
+  recordCorrectionEmail: (id: string, email: CorrectionEmail) =>
+    sendJson<DocumentReview>(
+      "POST",
+      `/api/invoices/${id}/correction-email`,
+      email,
+    ),
   listAccounts: (signal?: AbortSignal) =>
     getJson<GLAccount[]>("/api/accounting/gl-accounts", signal),
 };

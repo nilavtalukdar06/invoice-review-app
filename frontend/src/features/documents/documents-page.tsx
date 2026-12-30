@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { REVIEW_STATUS_LABELS } from "@/features/review/review-status";
 import { UploadDialog } from "@/features/upload/upload-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { DocumentReview } from "@/types/api";
@@ -30,8 +31,16 @@ import { DocumentsTable } from "./documents-table";
 import { useDocuments } from "./queries";
 import { useDocumentFilters } from "./use-document-filters";
 
-const STATUS_TABS = [
+const REVIEW_TABS = [
+  ...Object.entries(REVIEW_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  })),
   { value: "all", label: "All" },
+];
+
+const CHECK_OPTIONS = [
+  { value: "all", label: "All checks" },
   { value: "errors", label: "Errors" },
   { value: "warnings", label: "Warnings" },
   { value: "passed", label: "Passed" },
@@ -115,53 +124,59 @@ function DocumentBrowser({ documents }: { documents: DocumentReview[] }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tabs
-          value={filters.status}
-          onValueChange={(value) => filters.set("status", value)}
-        >
-          <TabsList aria-label="Filter by check result">
-            {STATUS_TABS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="flex w-full gap-2 md:w-auto">
+        <div className="max-w-full overflow-x-auto">
+          <Tabs
+            value={filters.review}
+            onValueChange={(value) => filters.set("review", value)}
+          >
+            <TabsList aria-label="Filter by review status">
+              {REVIEW_TABS.map(({ value, label }) => (
+                <TabsTrigger key={value} value={value}>
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+        <div className="flex w-full flex-wrap gap-2 md:w-auto">
           <SearchInput
             label="Search supplier or number"
             value={filters.search}
             onChange={(value) => filters.set("q", value)}
           />
-          <Select
-            items={TYPE_OPTIONS}
+          <FilterSelect
+            label="Filter by check result"
+            options={CHECK_OPTIONS}
+            value={filters.checks}
+            onChange={(value) => filters.set("checks", value)}
+          />
+          <FilterSelect
+            label="Filter by document type"
+            options={TYPE_OPTIONS}
             value={filters.type}
-            onValueChange={(value) => filters.set("type", value ?? "all")}
-          >
-            <SelectTrigger aria-label="Filter by document type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {TYPE_OPTIONS.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(value) => filters.set("type", value)}
+          />
         </div>
       </div>
       {visible.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>No matching documents</EmptyTitle>
-            <EmptyDescription>No document fits these filters.</EmptyDescription>
+            <EmptyTitle>
+              {filters.isNarrowed ? "No matching documents" : "Nothing here"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {filters.isNarrowed
+                ? "No document in this tab fits these filters."
+                : "No document has this review status."}
+            </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent>
-            <Button variant="outline" onClick={filters.clear}>
-              Clear filters
-            </Button>
-          </EmptyContent>
+          {filters.isNarrowed && (
+            <EmptyContent>
+              <Button variant="outline" onClick={filters.clear}>
+                Clear filters
+              </Button>
+            </EmptyContent>
+          )}
         </Empty>
       ) : isMobile ? (
         <>
@@ -175,5 +190,33 @@ function DocumentBrowser({ documents }: { documents: DocumentReview[] }) {
         </Card>
       )}
     </>
+  );
+}
+
+interface FilterSelectProps {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function FilterSelect({ label, options, value, onChange }: FilterSelectProps) {
+  return (
+    <Select
+      items={options}
+      value={value}
+      onValueChange={(next) => onChange(next ?? "all")}
+    >
+      <SelectTrigger aria-label={label}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

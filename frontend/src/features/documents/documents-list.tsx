@@ -5,9 +5,11 @@ import {
   ItemActions,
   ItemContent,
   ItemDescription,
+  ItemFooter,
   ItemGroup,
   ItemTitle,
 } from "@/components/ui/item";
+import { ReviewStatusBadge } from "@/features/review/review-status-badge";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { DocumentReview } from "@/types/api";
 import { getTitle, TYPE_LABELS } from "./status";
@@ -18,7 +20,7 @@ export function DocumentsList({ documents }: { documents: DocumentReview[] }) {
   return (
     <ItemGroup>
       {documents.map((document) => {
-        const { normalized } = document;
+        const { normalized, gl_account } = document;
         const details = [
           normalized.invoice_number ?? TYPE_LABELS[normalized.document_type],
           normalized.invoice_date && formatDate(normalized.invoice_date),
@@ -34,15 +36,23 @@ export function DocumentsList({ documents }: { documents: DocumentReview[] }) {
               <ItemDescription>
                 {details.filter(Boolean).join(", ")}
               </ItemDescription>
+              {gl_account && (
+                <ItemDescription>
+                  {gl_account.code} {gl_account.name}
+                </ItemDescription>
+              )}
             </ItemContent>
-            <ItemActions className="flex-col items-end gap-1">
+            <ItemActions>
               <span className="font-medium tabular-nums">
                 {normalized.invoice_total
                   ? formatMoney(normalized.invoice_total, normalized.currency)
                   : "No total"}
               </span>
-              <StatusBadge document={document} />
             </ItemActions>
+            <ItemFooter>
+              <ReviewStatusBadge status={document.status} />
+              <StatusBadge document={document} />
+            </ItemFooter>
           </Item>
         );
       })}

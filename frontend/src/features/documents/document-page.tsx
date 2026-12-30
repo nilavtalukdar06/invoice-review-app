@@ -1,18 +1,18 @@
-import { Trash2Icon } from "lucide-react";
-import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import { Page, PageHeading } from "@/components/layout/page";
 import { NotFound } from "@/components/not-found";
 import { QueryError } from "@/components/query-error";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HistoryCard } from "@/features/review/history-card";
+import { ReviewActions } from "@/features/review/review-actions";
+import { ReviewStatusBadge } from "@/features/review/review-status-badge";
 import type { DocumentReview } from "@/types/api";
-import { DeleteDocumentDialog } from "./delete-document-dialog";
 import { DetailsCard } from "./details-card";
+import { DocumentActions } from "./document-actions";
 import { DocumentPreview } from "./document-preview";
-import { GLSuggestionCard } from "./gl-suggestion-card";
+import { GLAccountCard } from "./gl-account-card";
 import { IssueAlerts } from "./issue-alerts";
 import { LineItemsCard } from "./line-items-card";
 import { useDocuments } from "./queries";
@@ -65,7 +65,6 @@ export function DocumentPage() {
 
 function DocumentDetails({ document }: { document: DocumentReview }) {
   const navigate = useNavigate();
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { normalized } = document;
   const type = TYPE_LABELS[normalized.document_type];
 
@@ -85,13 +84,18 @@ function DocumentDetails({ document }: { document: DocumentReview }) {
           <>
             <Badge variant="outline">{type}</Badge>
             <StatusBadge document={document} />
+            <ReviewStatusBadge status={document.status} />
           </>
         }
         actions={
-          <Button variant="destructive" onClick={() => setIsDeleteOpen(true)}>
-            <Trash2Icon data-icon="inline-start" />
-            Delete
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ReviewActions document={document} />
+            <DocumentActions
+              document={document}
+              showView={false}
+              onDeleted={() => void navigate("/", { replace: true })}
+            />
+          </div>
         }
       />
       <IssueAlerts issues={document.issues} />
@@ -100,15 +104,10 @@ function DocumentDetails({ document }: { document: DocumentReview }) {
         <div className="flex min-w-0 flex-col gap-4">
           <DetailsCard document={document} />
           <LineItemsCard document={document} />
-          <GLSuggestionCard suggestion={document.gl_suggestion} />
+          <GLAccountCard document={document} />
+          <HistoryCard document={document} />
         </div>
       </div>
-      <DeleteDocumentDialog
-        document={document}
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        onDeleted={() => void navigate("/", { replace: true })}
-      />
     </Page>
   );
 }

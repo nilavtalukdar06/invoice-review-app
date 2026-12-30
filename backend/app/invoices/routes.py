@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from typing import Annotated
 from uuid import UUID
 
@@ -11,10 +12,22 @@ from app.errors import (
     DocumentRejectedError,
     ProviderError,
     ReviewExistsError,
+    ReviewInputError,
+    ReviewStateError,
     UploadNotFoundError,
 )
 from app.invoices import service
-from app.schemas import DocumentLink, DocumentReview, ReviewRequest, UploadRequest, UploadTicket
+from app.schemas import (
+    CorrectionDraft,
+    CorrectionEmail,
+    DecisionRequest,
+    DocumentLink,
+    DocumentReview,
+    GLAccountRequest,
+    ReviewRequest,
+    UploadRequest,
+    UploadTicket,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +74,35 @@ def get_invoice_file(
     return link
 
 
+@router.post("/{review_id}/decision")
+def decide(review_id: UUID, request: DecisionRequest, session: DatabaseSession) -> DocumentReview:
+    return _run(lambda: service.decide(session, review_id, request))
+
+
+@router.post("/{review_id}/reopen")
+def reopen(review_id: UUID, session: DatabaseSession) -> DocumentReview:
+    return _run(lambda: service.reopen(session, review_id))
+
+
+@router.put("/{review_id}/gl-account")
+def change_gl_account(
+    review_id: UUID, request: GLAccountRequest, session: DatabaseSession
+) -> DocumentReview:
+    return _run(lambda: service.change_gl_account(session, review_id, request))
+
+
+@router.get("/{review_id}/correction-email")
+def get_correction_draft(review_id: UUID, session: DatabaseSession) -> CorrectionDraft:
+    return _run(lambda: service.get_correction_draft(session, review_id))
+
+
+@router.post("/{review_id}/correction-email")
+def record_correction_email(
+    review_id: UUID, email: CorrectionEmail, session: DatabaseSession
+) -> DocumentReview:
+    return _run(lambda: service.record_correction_email(session, review_id, email))
+
+
 @router.delete("/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_invoice(review_id: UUID, session: DatabaseSession, settings: AppSettings) -> None:
     try:
@@ -70,3 +112,16 @@ def delete_invoice(review_id: UUID, session: DatabaseSession, settings: AppSetti
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error)) from error
     if not deleted:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Document review not found")
+
+
+def _run[T](action: Callable[[], T | None]) -> T:
+    """Run a review action and turn its errors into HTTP responses."""
+    try:
+        result = action()
+    except ReviewStateError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
+    except ReviewInputError as error:
+        raise HTTPException(422, str(error)) from error
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Document review not found")
+    return result

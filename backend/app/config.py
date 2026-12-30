@@ -8,6 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+COMPANY_NAME = "Northstar Facilities B.V."
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 UPLOAD_URL_SECONDS = 5 * 60
 DOCUMENT_URL_SECONDS = 5 * 60

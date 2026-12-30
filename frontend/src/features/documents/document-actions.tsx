@@ -12,7 +12,17 @@ import {
 import type { DocumentReview } from "@/types/api";
 import { DeleteDocumentDialog } from "./delete-document-dialog";
 
-export function DocumentActions({ document }: { document: DocumentReview }) {
+interface DocumentActionsProps {
+  document: DocumentReview;
+  showView?: boolean;
+  onDeleted?: () => void;
+}
+
+export function DocumentActions({
+  document,
+  showView = true,
+  onDeleted,
+}: DocumentActionsProps) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   return (
@@ -30,10 +40,14 @@ export function DocumentActions({ document }: { document: DocumentReview }) {
           <EllipsisIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<Link to={`/documents/${document.id}`} />}>
-            <EyeIcon />
-            View
-          </DropdownMenuItem>
+          {showView && (
+            <DropdownMenuItem
+              render={<Link to={`/documents/${document.id}`} />}
+            >
+              <EyeIcon />
+              View
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             variant="destructive"
             onClick={() => setIsDeleteOpen(true)}
@@ -47,6 +61,7 @@ export function DocumentActions({ document }: { document: DocumentReview }) {
         document={document}
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
+        onDeleted={onDeleted}
       />
     </>
   );

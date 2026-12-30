@@ -7,6 +7,7 @@ from app.schemas.common import MediaType, Schema
 from app.schemas.financial_document import NormalizedDocument
 from app.schemas.invoice import Invoice
 from app.schemas.receipt import Receipt
+from app.schemas.review import ReviewEvent, ReviewStatus
 
 
 class Severity(StrEnum):
@@ -58,9 +59,14 @@ class ProcessedDocument(Schema):
 
 
 class DocumentReview(ProcessedDocument):
-    """A processed document as stored."""
+    """A processed document as stored, with its review."""
 
     id: UUID
     file_name: str
     media_type: MediaType
     created_at: datetime
+    status: ReviewStatus
+    gl_account: GLAccount | None
+    """The reviewer's choice, or the suggestion if the reviewer made none."""
+    history: list[ReviewEvent]
+    """Review actions, oldest first."""

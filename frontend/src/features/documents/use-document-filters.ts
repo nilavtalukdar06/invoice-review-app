@@ -4,7 +4,13 @@ import type { DocumentReview } from "@/types/api";
 import { getStatus } from "./status";
 
 const PAGE_SIZE = 10;
-const DEFAULTS = { status: "all", type: "all", q: "", page: "1" };
+const DEFAULTS = {
+  review: "pending",
+  checks: "all",
+  type: "all",
+  q: "",
+  page: "1",
+};
 type FilterName = keyof typeof DEFAULTS;
 
 /** Filters live in the URL, so that Back returns to the same view. */
@@ -25,7 +31,8 @@ export function useDocumentFilters(documents: DocumentReview[]) {
     );
   }
 
-  const status = get("status");
+  const review = get("review");
+  const checks = get("checks");
   const type = get("type");
   const search = get("q");
   const term = search.trim().toLowerCase();
@@ -38,7 +45,8 @@ export function useDocumentFilters(documents: DocumentReview[]) {
       file_name,
     ].join("\n");
     return (
-      (status === "all" || getStatus(document).status === status) &&
+      (review === "all" || document.status === review) &&
+      (checks === "all" || getStatus(document).status === checks) &&
       (type === "all" || normalized.document_type === type) &&
       text.toLowerCase().includes(term)
     );
@@ -52,11 +60,14 @@ export function useDocumentFilters(documents: DocumentReview[]) {
   const start = (page - 1) * PAGE_SIZE;
 
   return {
-    status,
+    review,
+    checks,
     type,
     search,
     set,
-    clear: () => setParams({}),
+    isNarrowed: checks !== "all" || type !== "all" || term !== "",
+    /** Clear everything except the selected tab. */
+    clear: () => setParams(review === DEFAULTS.review ? {} : { review }),
     page,
     pageCount,
     start,

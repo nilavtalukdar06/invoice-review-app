@@ -52,8 +52,8 @@ export function DeleteDocumentDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this document?</AlertDialogTitle>
           <AlertDialogDescription className="wrap-anywhere">
-            This permanently deletes {document.file_name} and everything read
-            from it. You can’t undo this.
+            This permanently deletes {document.file_name}, everything read from
+            it and its review history. You can’t undo this.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

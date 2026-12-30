@@ -10,13 +10,27 @@ from app.schemas.processing import (
     Severity,
 )
 from app.schemas.receipt import Receipt, ReceiptLineItem, ReceiptPayment
+from app.schemas.review import (
+    CorrectionDraft,
+    CorrectionEmail,
+    DecisionRequest,
+    GLAccountRequest,
+    ReviewAction,
+    ReviewActionType,
+    ReviewEvent,
+    ReviewStatus,
+)
 from app.schemas.upload import DocumentLink, ReviewRequest, UploadRequest, UploadTicket
 
 __all__ = [
     "Address",
+    "CorrectionDraft",
+    "CorrectionEmail",
+    "DecisionRequest",
     "DocumentLink",
     "DocumentReview",
     "DocumentType",
+    "GLAccountRequest",
     "GLSuggestion",
     "Invoice",
     "InvoiceLineItem",
@@ -30,7 +44,11 @@ __all__ = [
     "Receipt",
     "ReceiptLineItem",
     "ReceiptPayment",
+    "ReviewAction",
+    "ReviewActionType",
+    "ReviewEvent",
     "ReviewRequest",
+    "ReviewStatus",
     "Severity",
     "TaxDetail",
     "UploadRequest",

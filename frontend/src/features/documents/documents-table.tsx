@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ReviewStatusBadge } from "@/features/review/review-status-badge";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { DocumentReview } from "@/types/api";
 import { DocumentActions } from "./document-actions";
@@ -25,8 +26,9 @@ export function DocumentsTable({ documents }: { documents: DocumentReview[] }) {
           <TableHead>Type</TableHead>
           <TableHead>Date</TableHead>
           <TableHead className="text-right">Total</TableHead>
-          <TableHead>Suggested GL account</TableHead>
+          <TableHead>GL account</TableHead>
           <TableHead>Checks</TableHead>
+          <TableHead>Review</TableHead>
           <TableHead className="pr-4">
             <span className="sr-only">Actions</span>
           </TableHead>
@@ -34,10 +36,10 @@ export function DocumentsTable({ documents }: { documents: DocumentReview[] }) {
       </TableHeader>
       <TableBody>
         {documents.map((document) => {
-          const { normalized, gl_suggestion } = document;
+          const { normalized, gl_account } = document;
           return (
             <TableRow key={document.id}>
-              <TableCell className="max-w-64 pl-4">
+              <TableCell className="max-w-56 pl-4">
                 <Link
                   to={`/documents/${document.id}`}
                   className="flex flex-col"
@@ -70,15 +72,18 @@ export function DocumentsTable({ documents }: { documents: DocumentReview[] }) {
                   <Missing />
                 )}
               </TableCell>
-              <TableCell className="max-w-56 truncate">
-                {gl_suggestion.account ? (
-                  `${gl_suggestion.account.code} ${gl_suggestion.account.name}`
+              <TableCell className="max-w-40 truncate">
+                {gl_account ? (
+                  `${gl_account.code} ${gl_account.name}`
                 ) : (
                   <Missing />
                 )}
               </TableCell>
               <TableCell>
                 <StatusBadge document={document} />
+              </TableCell>
+              <TableCell>
+                <ReviewStatusBadge status={document.status} />
               </TableCell>
               <TableCell className="pr-4 text-right">
                 <DocumentActions document={document} />

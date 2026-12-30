@@ -78,6 +78,27 @@ export interface GLSuggestion {
   reason: string;
 }
 
+export type Decision = "approved" | "rejected";
+
+export type ReviewStatus = "pending" | "correction_requested" | Decision;
+
+export interface CorrectionDraft {
+  subject: string;
+  body: string;
+}
+
+export interface CorrectionEmail extends CorrectionDraft {
+  to: string;
+}
+
+export interface ReviewEvent {
+  type: Decision | "reopened" | "gl_account_changed" | "correction_requested";
+  created_at: string;
+  reason: string | null;
+  gl_account: GLAccount | null;
+  email: CorrectionEmail | null;
+}
+
 export interface DocumentReview {
   id: string;
   file_name: string;
@@ -86,6 +107,11 @@ export interface DocumentReview {
   normalized: NormalizedDocument;
   issues: Issue[];
   gl_suggestion: GLSuggestion;
+  status: ReviewStatus;
+  /** The reviewer's choice, or the suggestion if the reviewer made none. */
+  gl_account: GLAccount | null;
+  /** Review actions, oldest first. */
+  history: ReviewEvent[];
 }
 
 export interface UploadTicket {
