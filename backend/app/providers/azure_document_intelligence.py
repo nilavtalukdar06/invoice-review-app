@@ -136,8 +136,6 @@ def _rate_percent(field: DocumentField) -> Decimal | None:
     text = (_text(field) or "").strip()
     if match := re.search(rf"({NUMBER})\s*%", text):
         return _plain(Decimal(match[1].replace(",", ".")))
-    # Without a percent sign, only a bare number is safe to read: "VAT 2" may be a tax code.
-    # Below 1 it is a fraction, like Azure's numeric rates.
     if re.fullmatch(NUMBER, text):
         rate = Decimal(text.replace(",", "."))
         return _plain(rate * 100 if rate < 1 else rate)

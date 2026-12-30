@@ -16,7 +16,6 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Invoice Review Platform", lifespan=lifespan)
-# Any website may call this API. It has no cookies or login, so credentials stay off.
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
 )

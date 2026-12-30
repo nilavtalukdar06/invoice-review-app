@@ -10,7 +10,7 @@ from app.schemas.receipt import Receipt
 
 
 class Severity(StrEnum):
-    ERROR = "error"  # Blocks approval
+    ERROR = "error"
     WARNING = "warning"
 
 
@@ -39,14 +39,14 @@ class IssueCode(StrEnum):
 class Issue(Schema):
     code: IssueCode
     severity: Severity
-    field: str  # A NormalizedDocument field name
+    field: str
     message: str
 
 
 class GLSuggestion(Schema):
     """A proposal for the reviewer, who makes the final choice."""
 
-    account: GLAccount | None  # None if the document does not show what was bought
+    account: GLAccount | None
     reason: str
 
 

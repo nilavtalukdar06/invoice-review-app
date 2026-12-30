@@ -38,8 +38,7 @@ class Settings(BaseSettings):
     aws_region: str = Field(min_length=1)
     aws_access_key_id: str = Field(min_length=1)
     aws_secret_access_key: SecretStr = Field(min_length=1)
-    aws_session_token: SecretStr | None = None  # Only for temporary credentials
-    # No dots: they are valid in bucket names but break HTTPS to the bucket's host name.
+    aws_session_token: SecretStr | None = None
     s3_bucket: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
 
     postgres_user: str = "invoice"
@@ -61,5 +60,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    # Loaded from the environment; the checker still requires these arguments.
-    return Settings()  # pyright: ignore[reportCallIssue]
+    return Settings.model_validate({})

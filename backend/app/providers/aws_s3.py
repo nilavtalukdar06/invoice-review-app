@@ -87,5 +87,5 @@ class S3Bucket:
         try:
             with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
                 return response.read(), response.headers.get("Content-Type", "")
-        except (OSError, HTTPException) as error:  # OSError includes HTTPError and timeouts
+        except (OSError, HTTPException) as error:
             raise ProviderError("The document storage is unavailable") from error

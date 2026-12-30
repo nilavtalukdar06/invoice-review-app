@@ -24,7 +24,6 @@ class GLAccount(BaseModel):
     description: str
 
 
-# Northstar's fictional chart of expense accounts.
 GL_CATALOG = {
     account.code: account
     for account in (

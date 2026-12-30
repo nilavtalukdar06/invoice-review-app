@@ -17,7 +17,6 @@ CASE_INSENSITIVE = {"vendor_name", "customer_name"}
 
 def mismatches(expected: NormalizedDocument, actual: NormalizedDocument) -> list[str]:
     problems = []
-    # The manifest has no addresses, line items or confidence, so only its own fields count.
     for name in sorted(expected.model_fields_set):
         want, got = getattr(expected, name), getattr(actual, name)
         if name in CASE_INSENSITIVE and want and got:
@@ -41,7 +40,6 @@ def main() -> int:
     args = parser.parse_args()
 
     manifest = json.loads((SAMPLES / "manifest.json").read_text(encoding="utf-8"))
-    # Each sample counts as uploaded after the ones before it, even if those are not in this run.
     history = [
         (d["filename"], NormalizedDocument.model_validate(d["expected"])) for d in manifest
     ]

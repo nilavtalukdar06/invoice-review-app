@@ -16,14 +16,12 @@ class DocumentStorage:
     def create_upload(self, media_type: MediaType, size: int) -> UploadTicket:
         upload_id = uuid4()
         expires_at = datetime.now(UTC) + timedelta(seconds=UPLOAD_URL_SECONDS)
-        # Signing the length and type makes S3 refuse a file that differs from the request.
         signed_headers = {"Content-Type": media_type.value, "Content-Length": str(size)}
         return UploadTicket(
             upload_id=upload_id,
             url=self._bucket.presign(
                 "PUT", _incoming_key(upload_id), UPLOAD_URL_SECONDS, signed_headers
             ),
-            # Browsers set Content-Length themselves and do not let scripts set it.
             headers={"Content-Type": media_type.value},
             expires_at=expires_at,
         )
@@ -45,7 +43,6 @@ class DocumentStorage:
         self._bucket.delete(_document_key(review_id))
 
 
-# Named by ID, so the name sent by the client never reaches the bucket.
 def _incoming_key(upload_id: UUID) -> str:
     return f"incoming/{upload_id}"
 

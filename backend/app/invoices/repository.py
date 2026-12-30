@@ -8,7 +8,6 @@ from app.errors import ReviewExistsError
 from app.invoices.models import DocumentReviewRow
 from app.schemas import DocumentReview, MediaType, ProcessedDocument
 
-# An arbitrary number that identifies this lock within the database.
 ADD_REVIEW_LOCK = 7_301_001
 
 

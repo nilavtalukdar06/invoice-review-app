@@ -61,25 +61,22 @@ def create_review(session: Session, request: ReviewRequest, settings: Settings) 
     review_id = request.upload_id
     if repository.exists(review_id):
         raise ReviewExistsError("This upload already has a review")
-    session.rollback()  # Do not keep a transaction open while the providers work.
+    session.rollback()
 
     content, media_type = storage.read_upload(review_id)
     try:
-        # The type was declared by the client, so check it before paying for a model call.
         if not content.startswith(SIGNATURES[media_type]):
             raise DocumentRejectedError(f"The file content does not match {media_type}")
         result = process_document(content, media_type, settings)
     except DocumentRejectedError:
         _clean_up(storage.delete_upload, review_id)
         raise
-    # After any other failure the upload stays, so the client can retry without a new upload.
 
     repository.lock_for_adding()
     earlier = [(review.file_name, review.normalized) for review in repository.list_newest_first()]
     result.issues.extend(check_duplicate(result.normalized, earlier))
     review = repository.add(review_id, request.file_name, media_type, result)
     try:
-        # Store the bytes that were processed; the upload URL could still replace the upload.
         storage.save_document(review_id, media_type, content)
         session.commit()
     except Exception:
@@ -93,7 +90,6 @@ def delete_review(session: Session, review_id: UUID, settings: Settings) -> bool
     """Delete a review and its file. Return False if the review does not exist."""
     if not DocumentReviewRepository(session).delete(review_id):
         return False
-    # Before the commit: if the file cannot be deleted, the row stays and the user can retry.
     DocumentStorage(settings).delete_document(review_id)
     session.commit()
     return True

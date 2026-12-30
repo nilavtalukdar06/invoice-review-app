@@ -82,7 +82,6 @@ def _is_same_invoice(document: NormalizedDocument, other: NormalizedDocument) ->
     other_vat_id = canonical_vat_id(other.vendor_vat_id or "")
     if vat_id and other_vat_id:
         return vat_id == other_vat_id
-    # Without two valid VAT IDs, the name is the only way to recognize the supplier.
     name = _comparable(document.vendor_name)
     return bool(name) and name == _comparable(other.vendor_name)
 
@@ -166,7 +165,7 @@ def _check_purchase_order(document: NormalizedDocument) -> list[Issue]:
 def _check_totals(document: NormalizedDocument, policy: ReviewPolicy) -> list[Issue]:
     subtotal, tax, total = document.subtotal, document.total_tax, document.invoice_total
     if total is None:
-        return []  # Already reported as a required field
+        return []
 
     issues = []
     if total <= 0:
@@ -181,7 +180,6 @@ def _check_totals(document: NormalizedDocument, policy: ReviewPolicy) -> list[Is
     if subtotal is None:
         issues.append(_totals_not_checked("subtotal", "the subtotal is missing"))
     elif tax is None:
-        # A receipt already has an error for its missing VAT total.
         if document.document_type is DocumentType.INVOICE:
             issues.append(_totals_not_checked("total_tax", "the VAT total is missing"))
     elif abs(subtotal + tax - total) > policy.total_tolerance:

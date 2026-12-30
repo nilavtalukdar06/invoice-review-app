@@ -14,7 +14,6 @@ from app.schemas import DocumentType, GLSuggestion
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 
-# Based on each supplier's name, because most sample lines only say "Facility service item".
 EXPECTED = {
     "01": GLAccountCode.ELECTRICAL,
     "02": GLAccountCode.CLEANING_SERVICES,

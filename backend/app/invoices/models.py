@@ -18,4 +18,4 @@ class DocumentReviewRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
-    result: Mapped[dict[str, Any]] = mapped_column(JSONB)  # A ProcessedDocument
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB)
