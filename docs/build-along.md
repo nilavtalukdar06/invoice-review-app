@@ -236,4 +236,76 @@ Keep in mind:
 - [ ] The GL evaluator reports the result above.
 - [ ] `process_document.py` prints a `gl_suggestion` for the receipt.
 
+## Slice: local PostgreSQL service
+
+### Outcome
+
+`backend/compose.yaml` runs PostgreSQL 18 with a named volume, a health check, and the `unless-stopped` restart policy. It listens on `127.0.0.1` only. It replaces SQLite as the planned store. `backend/app/database.py` creates the SQLAlchemy engine from the `POSTGRES_*` values in `backend/.env`, using the `psycopg[binary]` driver. No tables exist yet.
+
+### Why
+
+A database server that can be started with one command, keeps its data when the container is recreated, and reports when it is ready to accept connections.
+
+### Commands
+
+```bash
+cd backend
+uv sync --locked
+
+# Copy the POSTGRES_* lines from .env.example into .env and set the password
+docker compose up -d --wait
+docker compose ps
+docker compose exec postgres psql -U invoice -d invoice_review
+
+# Connect through the application settings
+uv run --locked --no-sync python -c "from app.database import get_engine; get_engine().connect().close(); print('connected')"
+
+# Stop and keep the data
+docker compose down
+
+# Stop and delete the data
+docker compose down -v
+```
+
+### What you should observe
+
+`docker compose ps` shows the `postgres` service as `healthy`.
+
+The user, password, and database name are applied only when the volume is first created. Changing them in `backend/.env` later has no effect on existing data.
+
+### Checkpoint
+
+- [ ] The service reports `healthy`.
+- [ ] A table you create is still there after `docker compose down` and `up`.
+
+## Slice: API health route
+
+### Outcome
+
+`backend/app/main.py` creates the FastAPI app with one route, `GET /health`.
+
+### Why
+
+It is the smallest way to confirm that the API process starts and answers. It does not check PostgreSQL or any provider, so it needs no settings.
+
+### Commands
+
+```bash
+cd backend
+uv run --locked --no-sync ruff check app scripts
+uv run --locked --no-sync uvicorn app.main:app --reload --port 8000
+
+# In another terminal
+curl http://localhost:8000/health
+```
+
+### What you should observe
+
+The request returns `{"status":"ok"}`. The interactive API docs are at `http://localhost:8000/docs`.
+
+### Checkpoint
+
+- [ ] Backend lint passes.
+- [ ] The health route returns `{"status":"ok"}`.
+
 Continue with the [online tutorial](https://learn.datalumina.com/docs/invoice-review).

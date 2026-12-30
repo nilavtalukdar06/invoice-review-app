@@ -6,7 +6,7 @@ Invoice Review Platform will be built as a small local full-stack application. T
 
 - Provider adapters normalize Azure responses before data reaches the domain.
 - Deterministic invoice and receipt rules remain separate from model extraction.
-- Routes own HTTP concerns, a service owns orchestration, and a repository owns SQLite access.
+- Routes own HTTP concerns, a service owns orchestration, and a repository owns PostgreSQL access.
 - Environment values are read through one backend settings module and one frontend environment module.
 - A person approves, rejects, or requests a supplier correction after seeing evidence and uncertainty.
 
@@ -19,7 +19,7 @@ flowchart LR
     api --> providers[Azure provider adapters]
     providers --> normalized[Normalized document data]
     normalized --> rules[Deterministic finance rules]
-    rules --> db[(SQLite)]
+    rules --> db[(PostgreSQL)]
     db --> ui
 ```
 

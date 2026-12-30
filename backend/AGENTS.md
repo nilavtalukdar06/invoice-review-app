@@ -8,7 +8,7 @@ Read [../AGENTS.md](../AGENTS.md) first. The root file contains the project-wide
 - `uv` for dependency and project management.
 - FastAPI and uvicorn for the HTTP service.
 - Pydantic v2 and pydantic-settings for typed boundaries and provider settings.
-- SQLAlchemy 2 with local SQLite persistence.
+- SQLAlchemy 2 with psycopg 3 and a local PostgreSQL run by `compose.yaml`.
 - Azure AI Document Intelligence and Azure OpenAI behind provider adapters.
 - Ruff for linting and import/style checks.
 
@@ -40,12 +40,12 @@ Do not create empty architectural layers before the tutorial reaches them.
 
 - Routes own HTTP parsing, response models, and status-code translation.
 - Services orchestrate the user workflow and depend on explicit interfaces.
-- Repositories own SQLAlchemy and SQLite access.
+- Repositories own SQLAlchemy and PostgreSQL access.
 - Provider adapters are the only modules allowed to expose third-party SDK types.
 - Deterministic validation and reconciliation remain separate from AI extraction or generation.
 - Keep public functions typed and modules focused. Prefer dataclasses, enums, `pathlib`, and other standard-library capabilities over helper packages.
 - Validate files, HTTP input, provider output, and database writes at their boundaries. Do not repeatedly validate trusted internal calls.
-- The current Azure and SQLite clients are synchronous. Use normal FastAPI `def` handlers for synchronous request paths instead of blocking an async event loop.
+- The current Azure and PostgreSQL clients are synchronous. Use normal FastAPI `def` handlers for synchronous request paths instead of blocking an async event loop.
 - Do not add auth, queues, workers, caching, analytics, deployment code, or accounting integrations unless the user story changes.
 
 ## Configuration
@@ -55,7 +55,7 @@ Do not create empty architectural layers before the tutorial reaches them.
 - Fixed tutorial policy belongs in its immutable application configuration, not environment variables.
 - Never call `os.getenv`, read `os.environ`, or call `load_dotenv` in application modules or scripts.
 - Fail clearly when required provider configuration is absent. Do not hide configuration failures behind silent fallbacks.
-- Never commit `.env`, Azure keys, uploaded documents, SQLite databases, or generated runtime data.
+- Never commit `.env`, Azure keys, uploaded documents, database dumps, or generated runtime data.
 
 ## Dependencies
 

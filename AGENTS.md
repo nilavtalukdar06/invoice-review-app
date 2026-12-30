@@ -4,7 +4,7 @@ Read `docs/client-brief.md`, `docs/architecture.md`, and `docs/build-along.md` b
 
 ## Stack
 
-- Backend: Python 3.12+, uv, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite.
+- Backend: Python 3.12+, uv, FastAPI, Pydantic v2, SQLAlchemy 2, PostgreSQL (psycopg 3, Docker Compose).
 - Extraction: Azure AI Document Intelligence `prebuilt-invoice` and `prebuilt-receipt`.
 - Independent review and categorization: Azure OpenAI Responses API with Entra authentication and strict structured output.
 - VAT checks: local EU structure/checksum validation with `python-stdnum`; no live VIES claim.
@@ -19,7 +19,7 @@ Read `docs/client-brief.md`, `docs/architecture.md`, and `docs/build-along.md` b
 - The GL categorizer receives normalized invoice fields only.
 - The GL catalog and selection validation live in `backend/app/accounting/`; model output never becomes business policy.
 - Business rules live in `backend/app/invoices/validation.py` and must be pure.
-- HTTP concerns live in `routes.py`; orchestration lives in `service.py`; SQLite access lives in `repository.py`.
+- HTTP concerns live in `routes.py`; orchestration lives in `service.py`; PostgreSQL access lives in `repository.py`.
 - Once those modules are introduced, settings are read only through `backend/app/config.py` and `frontend/src/lib/env.ts`.
 - Do not add auth, queues, workers, deployment, batch processing, email ingestion/sending, or accounting integrations.
 - Receipt processing uses the same normalized financial-document data and a separate deterministic policy. Live VIES registration lookup remains outside the build.
@@ -49,4 +49,4 @@ Update `docs/build-along.md` in the same commit as every working slice. Include 
 
 ## Secrets and data
 
-Never commit `.env`, Azure keys, uploaded invoices, private documents, or SQLite databases. Generated samples must contain only fictional data.
+Never commit `.env`, Azure keys, uploaded invoices, private documents, or database dumps. Generated samples must contain only fictional data.

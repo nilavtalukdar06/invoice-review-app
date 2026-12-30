@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,6 +32,22 @@ class Settings(BaseSettings):
 
     openai_api_key: SecretStr = Field(min_length=1)
     model: str = Field(min_length=1)
+
+    postgres_user: str = "invoice"
+    postgres_password: SecretStr = Field(min_length=1)
+    postgres_db: str = "invoice_review"
+    postgres_port: int = 5432
+
+    @property
+    def database_url(self) -> URL:
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password.get_secret_value(),
+            host="127.0.0.1",
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
 
 
 @lru_cache

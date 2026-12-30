@@ -7,6 +7,7 @@ dependencies = [
   "azure-identity==1.25.3",
   "fastapi==0.139.0",
   "openai==2.45.0",
+  "psycopg[binary]==3.3.10",
   "pydantic==2.13.4",
   "pydantic-ai-slim[openai]==1.107.12",
   "pydantic-settings==2.14.2",

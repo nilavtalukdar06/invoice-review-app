@@ -24,7 +24,7 @@ All product copy, source code, documentation, and teaching content is English. O
 - Offline EU invoice VAT format/checksum validation plus receipt VAT-total reconciliation.
 - Separate deterministic invoice and receipt policies, duplicate detection, corrections, approval, and rejection.
 - A fixed Northstar GL catalog plus an Azure OpenAI structured suggestion that a reviewer can override.
-- SQLite, local file storage, and a guided welcome → upload/preview → process → review flow.
+- PostgreSQL, local file storage, and a guided welcome → upload/preview → process → review flow.
 - Review history with explicit local deletion so the same invoice can be demonstrated again.
 - An on-demand Azure OpenAI correction-email draft with Copy and Close; the app never sends it.
 - A 13-document fictional multilingual corpus containing 12 invoices and one imperfect Dutch fuel receipt.
