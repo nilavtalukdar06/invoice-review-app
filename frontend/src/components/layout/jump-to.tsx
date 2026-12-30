@@ -14,6 +14,8 @@ import { getTitle } from "@/features/documents/status";
 import { NAV_SECTIONS } from "./navigation";
 
 const MAX_RESULTS = 8;
+const OPEN_DIALOG =
+  '[role="dialog"][data-open], [role="alertdialog"][data-open]';
 
 export function JumpTo() {
   const [open, setOpen] = useState(false);
@@ -23,7 +25,7 @@ export function JumpTo() {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey))
         return;
       event.preventDefault();
-      setOpen(true);
+      if (!document.querySelector(OPEN_DIALOG)) setOpen(true);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -58,22 +60,26 @@ function Results({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const documents = useDocuments().data ?? [];
   const [term, setTerm] = useState("");
-  const [active, setActive] = useState(0);
+  const [selected, setSelected] = useState(0);
   const query = term.trim().toLowerCase();
 
   const pages = NAV_SECTIONS.flatMap(({ items }) => items).map(
-    ({ label, to }) => ({ to, label, detail: "Page" }),
+    ({ label, to }) => ({ to, label, detail: "Page", text: label }),
   );
   const files = documents.map((document) => ({
     to: `/documents/${document.id}`,
     label: getTitle(document),
     detail: document.normalized.invoice_number ?? document.file_name,
+    text: [
+      document.normalized.vendor_name,
+      document.normalized.invoice_number,
+      document.file_name,
+    ].join("\n"),
   }));
   const results = [...pages, ...files]
-    .filter(({ label, detail }) =>
-      `${label} ${detail}`.toLowerCase().includes(query),
-    )
+    .filter(({ text }) => text.toLowerCase().includes(query))
     .slice(0, MAX_RESULTS);
+  const active = Math.min(selected, results.length - 1);
 
   function open(to: string) {
     onClose();
@@ -81,10 +87,12 @@ function Results({ onClose }: { onClose: () => void }) {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
+    // Safari ends composition before this keydown, leaving only keyCode 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (results.length === 0) return;
-    if (event.key === "ArrowDown") setActive((active + 1) % results.length);
+    if (event.key === "ArrowDown") setSelected((active + 1) % results.length);
     else if (event.key === "ArrowUp")
-      setActive((active - 1 + results.length) % results.length);
+      setSelected((active - 1 + results.length) % results.length);
     else if (event.key === "Enter") open(results[active].to);
     else return;
     event.preventDefault();
@@ -107,20 +115,20 @@ function Results({ onClose }: { onClose: () => void }) {
           value={term}
           onChange={(event) => {
             setTerm(event.target.value);
-            setActive(0);
+            setSelected(0);
           }}
           onKeyDown={handleKeyDown}
           className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
         />
       </div>
-      <ul id="jump-results" role="listbox" className="p-2">
+      <ul id="jump-results" role="listbox" className="min-w-0 p-2">
         {results.map(({ to, label, detail }, index) => (
           <li
             key={to}
             id={`jump-result-${index}`}
             role="option"
             aria-selected={index === active}
-            onMouseMove={() => setActive(index)}
+            onMouseMove={() => setSelected(index)}
             onClick={() => open(to)}
             className={cn(
               "flex h-9 cursor-pointer items-center justify-between gap-4 px-2",

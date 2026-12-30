@@ -63,6 +63,15 @@ function Navigation({ isExpanded, onNavigate }: NavigationProps) {
     return documents.filter(({ status }) => status === review).length;
   }
 
+  function getLink(to: string, review: string | undefined) {
+    if (!review || currentReview === null) return to;
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    if (review === "pending") next.delete("review");
+    else next.set("review", review);
+    return { pathname: "/", search: next.toString() };
+  }
+
   return (
     <nav
       aria-label="Main"
@@ -83,7 +92,7 @@ function Navigation({ isExpanded, onNavigate }: NavigationProps) {
               return (
                 <li key={to}>
                   <Link
-                    to={to}
+                    to={getLink(to, review)}
                     title={isExpanded ? undefined : label}
                     aria-label={isExpanded ? undefined : label}
                     aria-current={isActive ? "page" : undefined}

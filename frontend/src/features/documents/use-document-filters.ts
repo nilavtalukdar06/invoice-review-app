@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router";
 
 import type { DocumentReview } from "@/types/api";
-import { getStatus, getTitle } from "./status";
+import { getStatus, getTitle, type DocumentStatus } from "./status";
 
 const PAGE_SIZE = 10;
 const DEFAULTS = {
@@ -14,6 +14,12 @@ const DEFAULTS = {
 };
 type FilterName = keyof typeof DEFAULTS;
 
+const CHECKS_RANK: Record<DocumentStatus, number> = {
+  errors: 0,
+  warnings: 1,
+  passed: 2,
+};
+
 const SORT_VALUES = {
   supplier: (document) => getTitle(document).toLowerCase(),
   type: ({ normalized }) => normalized.document_type,
@@ -21,7 +27,7 @@ const SORT_VALUES = {
   date: ({ normalized }) => normalized.invoice_date,
   total: ({ normalized }) =>
     normalized.invoice_total === null ? null : Number(normalized.invoice_total),
-  checks: (document) => getStatus(document).status,
+  checks: (document) => CHECKS_RANK[getStatus(document).status],
   review: ({ status }) => status,
   account: ({ gl_account }) => gl_account?.code ?? null,
 } satisfies Record<

@@ -72,6 +72,8 @@ function StatusBar({ title }: { title: string }) {
     queryFn: ({ signal }) => api.checkHealth(signal),
     refetchInterval: HEALTH_CHECK_MS,
     retry: false,
+    networkMode: "always",
+    refetchOnReconnect: "always",
   });
 
   return (
