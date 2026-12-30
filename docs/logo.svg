@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Invoice Review Platform logo">
+  <rect width="128" height="128" rx="28" fill="#1d4ed8"/>
+  <path d="M34 24h60v78l-10-7-10 7-10-7-10 7-10-7-10 7z" fill="#fff"/>
+  <path d="M46 42h36M46 55h24" stroke="#93b4f8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="88" cy="84" r="21" fill="#16a34a" stroke="#1d4ed8" stroke-width="5"/>
+  <path d="m79 84 7 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
