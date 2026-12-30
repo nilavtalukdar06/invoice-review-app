@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 
-import { Page, PageHeading } from "@/components/layout/page";
+import { Page } from "@/components/layout/page";
 import { NotFound } from "@/components/not-found";
 import { QueryError } from "@/components/query-error";
 import { Badge } from "@/components/ui/badge";
@@ -53,7 +53,7 @@ export function DocumentPage() {
           className="flex flex-col gap-4"
         >
           <Skeleton className="h-8 w-64" />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 @4xl:grid-cols-2">
             <Skeleton className="h-96" />
             <Skeleton className="h-96" />
           </div>
@@ -70,36 +70,33 @@ function DocumentDetails({ document }: { document: DocumentReview }) {
 
   return (
     <Page
-      title={normalized.invoice_number ?? document.file_name}
       parent={PARENT}
+      title={getTitle(document)}
+      description={
+        normalized.invoice_number
+          ? `${type} ${normalized.invoice_number}`
+          : document.file_name
+      }
+      badges={
+        <>
+          <Badge variant="outline">{type}</Badge>
+          <StatusBadge document={document} />
+          <ReviewStatusBadge status={document.status} />
+        </>
+      }
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <ReviewActions document={document} />
+          <DocumentActions
+            document={document}
+            showView={false}
+            onDeleted={() => void navigate("/", { replace: true })}
+          />
+        </div>
+      }
     >
-      <PageHeading
-        title={getTitle(document)}
-        description={
-          normalized.invoice_number
-            ? `${type} ${normalized.invoice_number}`
-            : document.file_name
-        }
-        badges={
-          <>
-            <Badge variant="outline">{type}</Badge>
-            <StatusBadge document={document} />
-            <ReviewStatusBadge status={document.status} />
-          </>
-        }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <ReviewActions document={document} />
-            <DocumentActions
-              document={document}
-              showView={false}
-              onDeleted={() => void navigate("/", { replace: true })}
-            />
-          </div>
-        }
-      />
       <IssueAlerts issues={document.issues} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 @4xl:grid-cols-2">
         <DocumentPreview document={document} />
         <div className="flex min-w-0 flex-col gap-4">
           <DetailsCard document={document} />

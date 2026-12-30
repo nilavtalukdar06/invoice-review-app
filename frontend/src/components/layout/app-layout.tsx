@@ -1,15 +1,17 @@
 import { Outlet } from "react-router";
 
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
 
 export function AppLayout() {
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset className="min-w-0">
+    <SidebarProvider className="flex h-svh min-h-0 flex-col text-sm">
+      <AppHeader />
+      <div className="flex min-h-0 flex-1">
+        <AppSidebar />
         <Outlet />
-      </SidebarInset>
+      </div>
     </SidebarProvider>
   );
 }

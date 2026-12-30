@@ -1,6 +1,7 @@
 import { FileTextIcon } from "lucide-react";
+import { useSearchParams } from "react-router";
 
-import { Page, PageHeading } from "@/components/layout/page";
+import { Page } from "@/components/layout/page";
 import { QueryError } from "@/components/query-error";
 import { SearchInput } from "@/components/search-input";
 import { TableSkeleton } from "@/components/table-skeleton";
@@ -21,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { REVIEW_STATUS_LABELS } from "@/features/review/review-status";
 import { UploadDialog } from "@/features/upload/upload-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -30,14 +30,6 @@ import { DocumentsList } from "./documents-list";
 import { DocumentsTable } from "./documents-table";
 import { useDocuments } from "./queries";
 import { useDocumentFilters } from "./use-document-filters";
-
-const REVIEW_TABS = [
-  ...Object.entries(REVIEW_STATUS_LABELS).map(([value, label]) => ({
-    value,
-    label,
-  })),
-  { value: "all", label: "All" },
-];
 
 const CHECK_OPTIONS = [
   { value: "all", label: "All checks" },
@@ -54,14 +46,12 @@ const TYPE_OPTIONS = [
 
 export function DocumentsPage() {
   const { data, error, refetch } = useDocuments();
+  const [params] = useSearchParams();
+  const labels: Record<string, string> = REVIEW_STATUS_LABELS;
+  const title = labels[params.get("review") ?? "pending"] ?? "All documents";
 
   return (
-    <Page title="Documents">
-      <PageHeading
-        title="Documents"
-        description="Invoices and receipts, newest first."
-        actions={<UploadDialog />}
-      />
+    <Page title={title} actions={<UploadDialog />}>
       {data ? (
         data.length > 0 ? (
           <DocumentBrowser documents={data} />
@@ -123,40 +113,24 @@ function DocumentBrowser({ documents }: { documents: DocumentReview[] }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="max-w-full overflow-x-auto">
-          <Tabs
-            value={filters.review}
-            onValueChange={(value) => filters.set("review", value)}
-          >
-            <TabsList aria-label="Filter by review status">
-              {REVIEW_TABS.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value}>
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
-        <div className="flex w-full flex-wrap gap-2 md:w-auto">
-          <SearchInput
-            label="Search supplier or number"
-            value={filters.search}
-            onChange={(value) => filters.set("q", value)}
-          />
-          <FilterSelect
-            label="Filter by check result"
-            options={CHECK_OPTIONS}
-            value={filters.checks}
-            onChange={(value) => filters.set("checks", value)}
-          />
-          <FilterSelect
-            label="Filter by document type"
-            options={TYPE_OPTIONS}
-            value={filters.type}
-            onChange={(value) => filters.set("type", value)}
-          />
-        </div>
+      <div className="flex flex-wrap gap-2">
+        <SearchInput
+          label="Search supplier or number"
+          value={filters.search}
+          onChange={(value) => filters.set("q", value)}
+        />
+        <FilterSelect
+          label="Filter by check result"
+          options={CHECK_OPTIONS}
+          value={filters.checks}
+          onChange={(value) => filters.set("checks", value)}
+        />
+        <FilterSelect
+          label="Filter by document type"
+          options={TYPE_OPTIONS}
+          value={filters.type}
+          onChange={(value) => filters.set("type", value)}
+        />
       </div>
       {visible.length === 0 ? (
         <Empty className="border">
@@ -166,7 +140,7 @@ function DocumentBrowser({ documents }: { documents: DocumentReview[] }) {
             </EmptyTitle>
             <EmptyDescription>
               {filters.isNarrowed
-                ? "No document in this tab fits these filters."
+                ? "No document in this view fits these filters."
                 : "No document has this review status."}
             </EmptyDescription>
           </EmptyHeader>
@@ -184,9 +158,14 @@ function DocumentBrowser({ documents }: { documents: DocumentReview[] }) {
           <div className="flex items-center justify-between">{pager}</div>
         </>
       ) : (
-        <Card className="gap-0 pt-0">
-          <DocumentsTable documents={visible} />
-          <CardFooter className="justify-between">{pager}</CardFooter>
+        <Card>
+          <DocumentsTable
+            documents={visible}
+            sortKey={filters.sortKey}
+            isDescending={filters.isDescending}
+            onSort={filters.toggleSort}
+          />
+          <CardFooter className="-mt-px justify-between">{pager}</CardFooter>
         </Card>
       )}
     </>
@@ -207,7 +186,7 @@ function FilterSelect({ label, options, value, onChange }: FilterSelectProps) {
       value={value}
       onValueChange={(next) => onChange(next ?? "all")}
     >
-      <SelectTrigger aria-label={label}>
+      <SelectTrigger aria-label={label} className="flex-1 md:flex-none">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

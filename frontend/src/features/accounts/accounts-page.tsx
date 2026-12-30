@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Page, PageHeading } from "@/components/layout/page";
+import { Page } from "@/components/layout/page";
 import { QueryError } from "@/components/query-error";
 import { SearchInput } from "@/components/search-input";
 import { TableSkeleton } from "@/components/table-skeleton";
@@ -41,18 +41,19 @@ export function AccountsPage() {
   );
 
   return (
-    <Page title="GL accounts">
-      <PageHeading
-        title="GL accounts"
-        description="The accounts a document can be assigned to. This list is read-only."
-      />
+    <Page
+      title="GL accounts"
+      description="The accounts a document can be assigned to. This list is read-only."
+    >
       {accounts ? (
         <>
-          <SearchInput
-            label="Search code or name"
-            value={search}
-            onChange={setSearch}
-          />
+          <div className="flex">
+            <SearchInput
+              label="Search code or name"
+              value={search}
+              onChange={setSearch}
+            />
+          </div>
           {accounts.length > 0 ? (
             <AccountList accounts={accounts} />
           ) : (
@@ -99,7 +100,7 @@ function AccountList({ accounts }: { accounts: GLAccount[] }) {
   }
 
   return (
-    <Card className="py-0">
+    <Card>
       <Table>
         <TableHeader>
           <TableRow>

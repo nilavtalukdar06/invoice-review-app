@@ -36,8 +36,7 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
   } catch {
     throw new ApiError("The server could not be reached.", null);
   }
-  if (response.status === 401 && token && token === getToken())
-    expireSession();
+  if (response.status === 401 && token && token === getToken()) expireSession();
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const detail =
@@ -72,6 +71,8 @@ async function sendJson<T>(
 }
 
 export const api = {
+  checkHealth: (signal?: AbortSignal) =>
+    getJson<{ status: string }>("/health", signal),
   login: (credentials: Credentials) =>
     sendJson<AccessToken>("POST", "/api/auth/login", credentials),
   register: (credentials: Credentials) =>

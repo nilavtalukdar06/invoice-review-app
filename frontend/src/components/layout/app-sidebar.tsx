@@ -1,122 +1,116 @@
-import { useQuery } from "@tanstack/react-query";
-import {
-  BookOpenIcon,
-  FileTextIcon,
-  LogOutIcon,
-  ReceiptTextIcon,
-} from "lucide-react";
-import { Link, useLocation } from "react-router";
+import { cn } from "cn";
+import { ArrowLeftToLineIcon, ArrowRightToLineIcon } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router";
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { accountsQuery } from "@/features/accounts/queries";
-import { currentUserQuery } from "@/features/auth/queries";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useSidebar } from "@/components/ui/sidebar";
 import { useDocuments } from "@/features/documents/queries";
-import { signOut } from "@/lib/session";
+import { NAV_SECTIONS } from "./navigation";
 
 export function AppSidebar() {
-  const { pathname } = useLocation();
-  const { setOpenMobile } = useSidebar();
-  const documents = useDocuments();
-  const accounts = useQuery(accountsQuery);
-  const user = useQuery(currentUserQuery);
+  const { open, isMobile, openMobile, setOpenMobile, toggleSidebar } =
+    useSidebar();
 
-  const links = [
-    {
-      to: "/",
-      label: "Documents",
-      Icon: FileTextIcon,
-      count: documents.data?.length,
-      isActive: pathname === "/" || pathname.startsWith("/documents/"),
-    },
-    {
-      to: "/accounts",
-      label: "GL accounts",
-      Icon: BookOpenIcon,
-      count: accounts.data?.length,
-      isActive: pathname === "/accounts",
-    },
-  ];
+  if (isMobile) {
+    return (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetContent side="left" className="bg-background pt-12">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <Navigation isExpanded onNavigate={() => setOpenMobile(false)} />
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  const label = open ? "Collapse menu" : "Expand menu";
+  const ToggleIcon = open ? ArrowLeftToLineIcon : ArrowRightToLineIcon;
+  return (
+    <aside
+      className={cn(
+        "flex shrink-0 flex-col border-r",
+        open ? "w-[232px]" : "w-[61px]",
+      )}
+    >
+      <Navigation isExpanded={open} />
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        onClick={toggleSidebar}
+        className="m-3 flex size-9 shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+      >
+        <ToggleIcon className="size-4" />
+      </button>
+    </aside>
+  );
+}
+
+interface NavigationProps {
+  isExpanded: boolean;
+  onNavigate?: () => void;
+}
+
+function Navigation({ isExpanded, onNavigate }: NavigationProps) {
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const documents = useDocuments().data;
+  const currentReview =
+    pathname === "/" ? (params.get("review") ?? "pending") : null;
+
+  function countDocuments(review: string | undefined) {
+    if (!review || !documents) return null;
+    if (review === "all") return documents.length;
+    return documents.filter(({ status }) => status === review).length;
+  }
 
   return (
-    <Sidebar>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              render={<Link to="/" onClick={() => setOpenMobile(false)} />}
-            >
-              <ReceiptTextIcon />
-              <div className="flex flex-col">
-                <span className="font-medium">Invoice Review</span>
-                <span className="text-xs text-muted-foreground">
-                  Northstar Facilities
-                </span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {links.map(({ to, label, Icon, count, isActive }) => (
-                <SidebarMenuItem key={to}>
-                  <SidebarMenuButton
-                    isActive={isActive}
-                    render={
-                      <Link
-                        to={to}
-                        aria-current={isActive ? "page" : undefined}
-                        onClick={() => setOpenMobile(false)}
-                      />
-                    }
+    <nav
+      aria-label="Main"
+      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-3"
+    >
+      {NAV_SECTIONS.map(({ title, items }) => (
+        <section key={title}>
+          {isExpanded && (
+            <h2 className="flex h-9 items-center px-2 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+              {title}
+            </h2>
+          )}
+          <ul>
+            {items.map(({ label, Icon, to, review }) => {
+              const isActive = review
+                ? review === currentReview
+                : pathname === to;
+              return (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    title={isExpanded ? undefined : label}
+                    aria-label={isExpanded ? undefined : label}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={onNavigate}
+                    className={cn(
+                      "flex h-9 items-center gap-2.5 px-2.5 outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                      isActive
+                        ? "bg-accent text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
                   >
-                    <Icon />
-                    <span>{label}</span>
-                  </SidebarMenuButton>
-                  {count !== undefined && (
-                    <SidebarMenuBadge>{count}</SidebarMenuBadge>
-                  )}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarFooter>
-        {user.data && (
-          <p
-            className="truncate px-2 text-xs text-muted-foreground"
-            title={user.data.email}
-          >
-            {user.data.email}
-          </p>
-        )}
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton onClick={signOut}>
-              <LogOutIcon />
-              <span>Sign out</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+                    <Icon className="size-4 shrink-0" />
+                    {isExpanded && (
+                      <>
+                        <span className="truncate">{label}</span>
+                        <span className="ml-auto font-mono text-xs">
+                          {countDocuments(review)}
+                        </span>
+                      </>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </nav>
   );
 }

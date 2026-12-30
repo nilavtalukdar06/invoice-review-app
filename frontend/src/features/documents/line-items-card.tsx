@@ -32,7 +32,7 @@ export function LineItemsCard({ document }: { document: DocumentReview }) {
         <CardTitle>Line items</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="max-sm:text-xs max-sm:[&_td]:px-1 max-sm:[&_th]:px-1">
           <TableHeader>
             <TableRow>
               <TableHead>Description</TableHead>

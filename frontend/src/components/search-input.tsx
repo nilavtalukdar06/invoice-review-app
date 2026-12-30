@@ -14,7 +14,7 @@ interface SearchInputProps {
 
 export function SearchInput({ label, value, onChange }: SearchInputProps) {
   return (
-    <InputGroup className="w-full md:w-64">
+    <InputGroup className="w-full md:w-auto md:max-w-80 md:flex-1">
       <InputGroupInput
         type="search"
         aria-label={label}

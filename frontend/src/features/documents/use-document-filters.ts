@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router";
 
 import type { DocumentReview } from "@/types/api";
-import { getStatus } from "./status";
+import { getStatus, getTitle } from "./status";
 
 const PAGE_SIZE = 10;
 const DEFAULTS = {
@@ -10,8 +10,46 @@ const DEFAULTS = {
   type: "all",
   q: "",
   page: "1",
+  sort: "",
 };
 type FilterName = keyof typeof DEFAULTS;
+
+const SORT_VALUES = {
+  supplier: (document) => getTitle(document).toLowerCase(),
+  type: ({ normalized }) => normalized.document_type,
+  number: ({ normalized }) => normalized.invoice_number,
+  date: ({ normalized }) => normalized.invoice_date,
+  total: ({ normalized }) =>
+    normalized.invoice_total === null ? null : Number(normalized.invoice_total),
+  checks: (document) => getStatus(document).status,
+  review: ({ status }) => status,
+  account: ({ gl_account }) => gl_account?.code ?? null,
+} satisfies Record<
+  string,
+  (document: DocumentReview) => string | number | null
+>;
+
+export type SortKey = keyof typeof SORT_VALUES;
+
+function isSortKey(key: string): key is SortKey {
+  return Object.hasOwn(SORT_VALUES, key);
+}
+
+function sortDocuments(
+  documents: DocumentReview[],
+  key: SortKey,
+  isDescending: boolean,
+): DocumentReview[] {
+  const getValue = SORT_VALUES[key];
+  return documents.toSorted((left, right) => {
+    const a = getValue(left);
+    const b = getValue(right);
+    if (a === b) return 0;
+    if (a === null) return 1;
+    if (b === null) return -1;
+    return (a < b ? -1 : 1) * (isDescending ? -1 : 1);
+  });
+}
 
 export function useDocumentFilters(documents: DocumentReview[]) {
   const [params, setParams] = useSearchParams();
@@ -36,6 +74,16 @@ export function useDocumentFilters(documents: DocumentReview[]) {
   const search = get("q");
   const term = search.trim().toLowerCase();
 
+  const sort = get("sort");
+  const isDescending = sort.startsWith("-");
+  const sortName = isDescending ? sort.slice(1) : sort;
+  const sortKey = isSortKey(sortName) ? sortName : null;
+
+  function toggleSort(key: SortKey) {
+    if (key !== sortKey) set("sort", key);
+    else set("sort", isDescending ? "" : `-${key}`);
+  }
+
   const matches = documents.filter((document) => {
     const { normalized, file_name } = document;
     const text = [
@@ -50,6 +98,9 @@ export function useDocumentFilters(documents: DocumentReview[]) {
       text.toLowerCase().includes(term)
     );
   });
+  const sorted = sortKey
+    ? sortDocuments(matches, sortKey, isDescending)
+    : matches;
 
   const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
   const page = Math.min(
@@ -59,17 +110,19 @@ export function useDocumentFilters(documents: DocumentReview[]) {
   const start = (page - 1) * PAGE_SIZE;
 
   return {
-    review,
     checks,
     type,
     search,
     set,
+    sortKey,
+    isDescending,
+    toggleSort,
     isNarrowed: checks !== "all" || type !== "all" || term !== "",
     clear: () => setParams(review === DEFAULTS.review ? {} : { review }),
     page,
     pageCount,
     start,
     total: matches.length,
-    visible: matches.slice(start, start + PAGE_SIZE),
+    visible: sorted.slice(start, start + PAGE_SIZE),
   };
 }

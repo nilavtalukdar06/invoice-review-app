@@ -1,10 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, NOT_FOUND } from "@/lib/format";
 import type { DocumentReview } from "@/types/api";
 import { getFieldsWithErrors } from "./status";
@@ -82,18 +76,17 @@ export function DetailsCard({ document }: { document: DocumentReview }) {
     <Card>
       <CardHeader>
         <CardTitle>Details</CardTitle>
-        <CardDescription>Read from the document</CardDescription>
       </CardHeader>
       <CardContent>
-        <dl className="grid gap-4 sm:grid-cols-2">
+        <dl className="-my-(--card-spacing) divide-y">
           {fields.map(({ key, label, value }) => (
-            <div key={key} className="flex flex-col">
-              <dt className="text-muted-foreground">{label}</dt>
+            <div key={key} className="flex justify-between gap-6 py-3">
+              <dt className="shrink-0 text-muted-foreground">{label}</dt>
               <dd
                 className={
                   fieldsWithErrors.has(key)
-                    ? "font-medium wrap-anywhere text-destructive"
-                    : "font-medium wrap-anywhere"
+                    ? "text-right wrap-anywhere text-destructive"
+                    : "text-right wrap-anywhere"
                 }
               >
                 {value || NOT_FOUND}
