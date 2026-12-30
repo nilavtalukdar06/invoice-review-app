@@ -1,7 +1,9 @@
+from datetime import datetime
 from enum import StrEnum
+from uuid import UUID
 
 from app.accounting.catalog import GLAccount
-from app.schemas.common import Schema
+from app.schemas.common import MediaType, Schema
 from app.schemas.financial_document import NormalizedDocument
 from app.schemas.invoice import Invoice
 from app.schemas.receipt import Receipt
@@ -52,3 +54,12 @@ class ProcessedDocument(Schema):
     normalized: NormalizedDocument
     issues: list[Issue]
     gl_suggestion: GLSuggestion
+
+
+class DocumentReview(ProcessedDocument):
+    """A processed document as stored."""
+
+    id: UUID
+    file_name: str
+    media_type: MediaType
+    created_at: datetime

@@ -286,7 +286,7 @@ The user, password, and database name are applied only when the volume is first 
 
 ### Why
 
-It is the smallest way to confirm that the API process starts and answers. It does not check PostgreSQL or any provider, so it needs no settings.
+It is the smallest way to confirm that the API process starts and answers. The route itself does not check PostgreSQL or any provider. From the next slice on, the app creates its tables at startup, so it needs `backend/.env` and a running database to start.
 
 ### Commands
 
@@ -307,5 +307,67 @@ The request returns `{"status":"ok"}`. The interactive API docs are at `http://l
 
 - [ ] Backend lint passes.
 - [ ] The health route returns `{"status":"ok"}`.
+
+## Slice: document review API
+
+### Outcome
+
+| Route | Result |
+| --- | --- |
+| `GET /api/accounting/gl-accounts` | The GL catalog |
+| `GET /api/invoices` | Stored document reviews, newest first |
+| `POST /api/invoices` | Processes one uploaded PDF, PNG or JPEG (multipart field `file`, at most 4 MB) and stores the review |
+| `DELETE /api/invoices/{id}` | Deletes the review and its uploaded file |
+
+Receipts use the same routes as invoices.
+
+### Why
+
+`routes.py` handles HTTP, `service.py` runs the workflow, `repository.py` talks to PostgreSQL, and `storage.py` handles the files. Each review is one row in `document_reviews`, with the full pipeline result in a `JSONB` column. Files are stored in `backend/data/uploads/` under the review ID, so a client's file name is never used as a path.
+
+The upload is stored only after processing succeeds, so a failed upload leaves nothing behind. On delete, the file goes before the row is committed: if the file cannot be deleted, the row stays and the delete can be retried.
+
+### Commands
+
+Each upload makes two OpenAI calls and one Azure call.
+
+```bash
+cd backend
+docker compose up -d --wait
+uv run --locked --no-sync ruff check app scripts
+uv run --locked --no-sync uvicorn app.main:app --reload --port 8000
+
+# In another terminal, from the repository root
+curl http://localhost:8000/api/accounting/gl-accounts
+curl -F "file=@samples/generated/08-en-total-mismatch.pdf;type=application/pdf" http://localhost:8000/api/invoices
+curl http://localhost:8000/api/invoices
+
+# Use the id from the response
+curl -i -X DELETE http://localhost:8000/api/invoices/<id>
+```
+
+### What you should observe
+
+The upload returns `201` with the review, including the `invoice_total_mismatch` issue. The delete returns `204`, and the file is gone from `backend/data/uploads/`.
+
+| Status | Meaning |
+| --- | --- |
+| 404 | No review has this ID |
+| 413 | The file is larger than 4 MB |
+| 415 | The file is not a PDF, PNG or JPEG, or its content does not match its type |
+| 422 | The request is invalid, the file is damaged, or it does not contain exactly one invoice or receipt |
+| 502 | OpenAI or Azure failed; the server log has the details |
+
+Keep in mind:
+
+- The request waits until processing is finished, which takes several seconds.
+- Duplicate invoices are not detected yet.
+- Startup creates missing tables but does not change existing ones. After changing `models.py`, recreate the table.
+
+### Checkpoint
+
+- [ ] Backend lint passes.
+- [ ] An uploaded sample appears first in the list.
+- [ ] Deleting it removes the row and the file.
 
 Continue with the [online tutorial](https://learn.datalumina.com/docs/invoice-review).

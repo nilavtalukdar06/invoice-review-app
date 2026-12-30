@@ -7,8 +7,10 @@ from typing import Any
 from azure.ai.documentintelligence import DocumentIntelligenceClient
 from azure.ai.documentintelligence.models import AnalyzeResult, DocumentField
 from azure.core.credentials import AzureKeyCredential
+from azure.core.exceptions import AzureError
 
 from app.config import Settings
+from app.errors import DocumentRejectedError, ProviderError
 from app.schemas import (
     Address,
     DocumentType,
@@ -37,18 +39,21 @@ class AzureDocumentExtractor:
         )
 
     def analyze(self, content: bytes, document_type: DocumentType) -> dict[str, Any]:
-        poller = self._client.begin_analyze_document(
-            f"prebuilt-{document_type}", io.BytesIO(content)
-        )
-        return poller.result().as_dict()
+        try:
+            poller = self._client.begin_analyze_document(
+                f"prebuilt-{document_type}", io.BytesIO(content)
+            )
+            return poller.result().as_dict()
+        except AzureError as error:
+            raise ProviderError("Azure Document Intelligence could not read the file") from error
 
 
 def map_result(raw: Mapping[str, Any], document_type: DocumentType) -> Invoice | Receipt:
     documents = AnalyzeResult(dict(raw)).documents
     if not documents:
-        raise ValueError(f"Azure found no {document_type} in this file")
+        raise DocumentRejectedError(f"Azure found no {document_type} in this file")
     if len(documents) > 1:
-        raise ValueError(
+        raise DocumentRejectedError(
             f"Azure found {len(documents)} {document_type} documents in this file; "
             "upload one document per file"
         )

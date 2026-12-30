@@ -8,6 +8,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+UPLOAD_DIR = BACKEND_DIR / "data" / "uploads"
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 
 
 @dataclass(frozen=True)
