@@ -7,13 +7,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.config import NORTHSTAR_POLICY, get_settings
-from app.invoices.validation import validate_document
+from app.invoices.validation import check_duplicate, validate_document
 from app.providers.azure_document_intelligence import AzureDocumentExtractor, map_result
 from app.schemas import DocumentType, NormalizedDocument
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 CASE_INSENSITIVE = {"vendor_name", "customer_name"}
-NEEDS_HISTORY = {"duplicate_invoice"}
 
 
 def mismatches(expected: NormalizedDocument, actual: NormalizedDocument) -> list[str]:
@@ -42,6 +41,11 @@ def main() -> int:
     args = parser.parse_args()
 
     manifest = json.loads((SAMPLES / "manifest.json").read_text(encoding="utf-8"))
+    # Each sample counts as uploaded after the ones before it, even if those are not in this run.
+    history = [
+        (d["filename"], NormalizedDocument.model_validate(d["expected"])) for d in manifest
+    ]
+    positions = {d["filename"]: index for index, d in enumerate(manifest)}
     if args.prefixes:
         manifest = [d for d in manifest if d["filename"].startswith(tuple(args.prefixes))]
     if not manifest:
@@ -65,13 +69,14 @@ def main() -> int:
             document = map_result(raw, document_type)
             normalized = document.to_normalized()
             problems = mismatches(NormalizedDocument.model_validate(entry["expected"]), normalized)
-            issues = validate_document(normalized, NORTHSTAR_POLICY)
+            issues = [
+                *validate_document(normalized, NORTHSTAR_POLICY),
+                *check_duplicate(normalized, history[: positions[name]]),
+            ]
             want = set(entry["expected_issue_codes"])
             got = {issue.code.value for issue in issues}
-            if want - NEEDS_HISTORY != got:
-                problems.append(
-                    f"issues: expected {sorted(want - NEEDS_HISTORY)}, got {sorted(got)}"
-                )
+            if want != got:
+                problems.append(f"issues: expected {sorted(want)}, got {sorted(got)}")
         except Exception as error:
             print(f"ERROR {name}: {type(error).__name__}: {error}")
             continue
@@ -82,8 +87,6 @@ def main() -> int:
             print(f"        {problem}")
         for issue in issues:
             print(f"        {issue.severity}: {issue.code}: {issue.message}")
-        for code in sorted(want & NEEDS_HISTORY):
-            print(f"        not checked: {code} needs stored invoices")
         if args.show:
             print(document.model_dump_json(indent=2, exclude_defaults=True))
 

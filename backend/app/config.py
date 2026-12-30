@@ -8,8 +8,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-UPLOAD_DIR = BACKEND_DIR / "data" / "uploads"
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
+UPLOAD_URL_SECONDS = 5 * 60
 
 
 @dataclass(frozen=True)
@@ -34,6 +34,13 @@ class Settings(BaseSettings):
 
     openai_api_key: SecretStr = Field(min_length=1)
     model: str = Field(min_length=1)
+
+    aws_region: str = Field(min_length=1)
+    aws_access_key_id: str = Field(min_length=1)
+    aws_secret_access_key: SecretStr = Field(min_length=1)
+    aws_session_token: SecretStr | None = None  # Only for temporary credentials
+    # No dots: they are valid in bucket names but break HTTPS to the bucket's host name.
+    s3_bucket: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
 
     postgres_user: str = "invoice"
     postgres_password: SecretStr = Field(min_length=1)

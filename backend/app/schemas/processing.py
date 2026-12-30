@@ -31,6 +31,7 @@ class IssueCode(StrEnum):
     INVOICE_TOTAL_REQUIRED = "invoice_total_required"
     INVOICE_TOTAL_NOT_POSITIVE = "invoice_total_not_positive"
     INVOICE_TOTAL_MISMATCH = "invoice_total_mismatch"
+    DUPLICATE_INVOICE = "duplicate_invoice"
     TOTALS_NOT_CHECKED = "totals_not_checked"
     LOW_CONFIDENCE = "low_confidence"
 

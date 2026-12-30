@@ -1,21 +1,54 @@
-from pathlib import Path
-from uuid import UUID
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
 
-from app.config import UPLOAD_DIR
-from app.schemas import MediaType
-
-EXTENSIONS = {MediaType.PDF: ".pdf", MediaType.PNG: ".png", MediaType.JPEG: ".jpg"}
-
-
-def _path(review_id: UUID, media_type: MediaType) -> Path:
-    # Named by ID, so the name sent by the client never reaches the file system.
-    return UPLOAD_DIR / f"{review_id}{EXTENSIONS[media_type]}"
+from app.config import UPLOAD_URL_SECONDS, Settings
+from app.errors import UploadNotFoundError
+from app.providers.aws_s3 import S3Bucket
+from app.schemas import MediaType, UploadTicket
 
 
-def save_upload(review_id: UUID, media_type: MediaType, content: bytes) -> None:
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    _path(review_id, media_type).write_bytes(content)
+class DocumentStorage:
+    """Clients can write only to incoming/. Reviewed files are kept under documents/."""
+
+    def __init__(self, settings: Settings) -> None:
+        self._bucket = S3Bucket(settings)
+
+    def create_upload(self, media_type: MediaType, size: int) -> UploadTicket:
+        upload_id = uuid4()
+        expires_at = datetime.now(UTC) + timedelta(seconds=UPLOAD_URL_SECONDS)
+        # Signing the length and type makes S3 refuse a file that differs from the request.
+        signed_headers = {"Content-Type": media_type.value, "Content-Length": str(size)}
+        return UploadTicket(
+            upload_id=upload_id,
+            url=self._bucket.presign(
+                "PUT", _incoming_key(upload_id), UPLOAD_URL_SECONDS, signed_headers
+            ),
+            # Browsers set Content-Length themselves and do not let scripts set it.
+            headers={"Content-Type": media_type.value},
+            expires_at=expires_at,
+        )
+
+    def read_upload(self, upload_id: UUID) -> tuple[bytes, MediaType]:
+        stored = self._bucket.get(_incoming_key(upload_id))
+        if stored is None:
+            raise UploadNotFoundError("No uploaded file has this ID; upload the file first")
+        content, content_type = stored
+        return content, MediaType(content_type)
+
+    def delete_upload(self, upload_id: UUID) -> None:
+        self._bucket.delete(_incoming_key(upload_id))
+
+    def save_document(self, review_id: UUID, media_type: MediaType, content: bytes) -> None:
+        self._bucket.put(_document_key(review_id), content, media_type.value)
+
+    def delete_document(self, review_id: UUID) -> None:
+        self._bucket.delete(_document_key(review_id))
 
 
-def delete_upload(review_id: UUID, media_type: MediaType) -> None:
-    _path(review_id, media_type).unlink(missing_ok=True)
+# Named by ID, so the name sent by the client never reaches the bucket.
+def _incoming_key(upload_id: UUID) -> str:
+    return f"incoming/{upload_id}"
+
+
+def _document_key(review_id: UUID) -> str:
+    return f"documents/{review_id}"

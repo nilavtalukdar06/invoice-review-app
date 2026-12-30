@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from stdnum.eu import vat
 from stdnum.exceptions import ValidationError
 
@@ -41,6 +43,23 @@ def validate_document(document: NormalizedDocument, policy: ReviewPolicy) -> lis
     ]
 
 
+def check_duplicate(
+    document: NormalizedDocument, earlier: Iterable[tuple[str, NormalizedDocument]]
+) -> list[Issue]:
+    """Report an invoice that matches an earlier one. Earlier documents come with a file name."""
+    for file_name, other in earlier:
+        if _is_same_invoice(document, other):
+            return [
+                _error(
+                    IssueCode.DUPLICATE_INVOICE,
+                    "invoice_number",
+                    f"Invoice {document.invoice_number} from this supplier was already "
+                    f"uploaded as {file_name}.",
+                )
+            ]
+    return []
+
+
 def canonical_vat_id(vat_id: str) -> str | None:
     """Return the standard form of an EU VAT ID, or None if its format or check digits are wrong.
 
@@ -50,6 +69,27 @@ def canonical_vat_id(vat_id: str) -> str | None:
         return vat.validate(vat_id)
     except ValidationError:
         return None
+
+
+def _is_same_invoice(document: NormalizedDocument, other: NormalizedDocument) -> bool:
+    if not document.document_type is other.document_type is DocumentType.INVOICE:
+        return False
+    number = _comparable(document.invoice_number)
+    if not number or number != _comparable(other.invoice_number):
+        return False
+
+    vat_id = canonical_vat_id(document.vendor_vat_id or "")
+    other_vat_id = canonical_vat_id(other.vendor_vat_id or "")
+    if vat_id and other_vat_id:
+        return vat_id == other_vat_id
+    # Without two valid VAT IDs, the name is the only way to recognize the supplier.
+    name = _comparable(document.vendor_name)
+    return bool(name) and name == _comparable(other.vendor_name)
+
+
+def _comparable(text: str | None) -> str:
+    """Ignore case and spacing, which can differ between two scans of one document."""
+    return "".join((text or "").split()).casefold()
 
 
 def _error(code: IssueCode, field: str, message: str) -> Issue:

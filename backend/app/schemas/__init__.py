@@ -10,6 +10,7 @@ from app.schemas.processing import (
     Severity,
 )
 from app.schemas.receipt import Receipt, ReceiptLineItem, ReceiptPayment
+from app.schemas.upload import ReviewRequest, UploadRequest, UploadTicket
 
 __all__ = [
     "Address",
@@ -28,6 +29,9 @@ __all__ = [
     "Receipt",
     "ReceiptLineItem",
     "ReceiptPayment",
+    "ReviewRequest",
     "Severity",
     "TaxDetail",
+    "UploadRequest",
+    "UploadTicket",
 ]

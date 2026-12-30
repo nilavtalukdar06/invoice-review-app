@@ -1,10 +1,15 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.errors import ReviewExistsError
 from app.invoices.models import DocumentReviewRow
 from app.schemas import DocumentReview, MediaType, ProcessedDocument
+
+# An arbitrary number that identifies this lock within the database.
+ADD_REVIEW_LOCK = 7_301_001
 
 
 class DocumentReviewRepository:
@@ -21,9 +26,17 @@ class DocumentReviewRepository:
         )
         return [_to_review(row) for row in rows]
 
+    def lock_for_adding(self) -> None:
+        """Let one transaction at a time compare a document with the stored ones and add it."""
+        self._session.execute(select(func.pg_advisory_xact_lock(ADD_REVIEW_LOCK)))
+
+    def exists(self, review_id: UUID) -> bool:
+        return self._session.get(DocumentReviewRow, review_id) is not None
+
     def add(
         self, review_id: UUID, file_name: str, media_type: MediaType, result: ProcessedDocument
     ) -> DocumentReview:
+        """Add a review. Raise ReviewExistsError if the ID is taken."""
         row = DocumentReviewRow(
             id=review_id,
             file_name=file_name,
@@ -31,17 +44,20 @@ class DocumentReviewRepository:
             result=result.model_dump(mode="json"),
         )
         self._session.add(row)
-        self._session.flush()
+        try:
+            self._session.flush()
+        except IntegrityError as error:
+            raise ReviewExistsError("This upload already has a review") from error
         return _to_review(row)
 
-    def delete(self, review_id: UUID) -> MediaType | None:
-        """Delete a review and return its media type, or None if it does not exist."""
+    def delete(self, review_id: UUID) -> bool:
+        """Delete a review. Return False if it does not exist."""
         row = self._session.get(DocumentReviewRow, review_id, with_for_update=True)
         if row is None:
-            return None
+            return False
         self._session.delete(row)
         self._session.flush()
-        return MediaType(row.media_type)
+        return True
 
 
 def _to_review(row: DocumentReviewRow) -> DocumentReview:
