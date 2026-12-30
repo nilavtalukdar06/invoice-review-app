@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import URL
+from sqlalchemy import URL, make_url
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 COMPANY_NAME = "Northstar Facilities B.V."
@@ -47,21 +47,11 @@ class Settings(BaseSettings):
 
     jwt_secret: SecretStr = Field(min_length=32)
 
-    postgres_user: str = "invoice"
-    postgres_password: SecretStr = Field(min_length=1)
-    postgres_db: str = "invoice_review"
-    postgres_port: int = 5432
+    database_url: SecretStr = Field(min_length=1)
 
     @property
-    def database_url(self) -> URL:
-        return URL.create(
-            "postgresql+psycopg",
-            username=self.postgres_user,
-            password=self.postgres_password.get_secret_value(),
-            host="127.0.0.1",
-            port=self.postgres_port,
-            database=self.postgres_db,
-        )
+    def sqlalchemy_url(self) -> URL:
+        return make_url(self.database_url.get_secret_value()).set(drivername="postgresql+psycopg")
 
 
 @lru_cache
