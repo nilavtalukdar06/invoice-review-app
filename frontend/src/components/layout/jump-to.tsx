@@ -87,7 +87,6 @@ function Results({ onClose }: { onClose: () => void }) {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    // Safari ends composition before this keydown, leaving only keyCode 229.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (results.length === 0) return;
     if (event.key === "ArrowDown") setSelected((active + 1) % results.length);

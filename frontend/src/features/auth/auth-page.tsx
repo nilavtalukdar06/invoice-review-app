@@ -107,7 +107,9 @@ export function AuthPage({ mode }: { mode: keyof typeof TEXT }) {
                   onChange={(event) => setPassword(event.target.value)}
                 />
                 {isRegister && (
-                  <FieldDescription>Use at least 8 characters.</FieldDescription>
+                  <FieldDescription>
+                    Use at least 8 characters.
+                  </FieldDescription>
                 )}
               </Field>
               {error && <FieldError>{error.message}</FieldError>}

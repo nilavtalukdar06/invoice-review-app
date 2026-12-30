@@ -137,7 +137,7 @@ async function createReview(
     return await api.createDocument(uploadId, fileName);
   } catch (error) {
     if (error instanceof ApiError && error.status === 409) {
-      const documents = await queryClient.fetchQuery({
+      const documents = await queryClient.query({
         ...documentsQuery,
         staleTime: 0,
       });

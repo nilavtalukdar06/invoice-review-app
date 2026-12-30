@@ -112,9 +112,7 @@
       "vendor_name": "Groen Onderhoud B.V.",
       "vendor_vat_id": null
     },
-    "expected_issue_codes": [
-      "vendor_vat_id_required"
-    ],
+    "expected_issue_codes": ["vendor_vat_id_required"],
     "filename": "05-nl-missing-vendor-vat.pdf",
     "language": "nl",
     "layout": "compact",
@@ -138,9 +136,7 @@
       "vendor_name": "Alpen Elektro GmbH",
       "vendor_vat_id": "DE-NOT-A-VAT"
     },
-    "expected_issue_codes": [
-      "vendor_vat_id_invalid"
-    ],
+    "expected_issue_codes": ["vendor_vat_id_invalid"],
     "filename": "06-de-invalid-vendor-vat.pdf",
     "language": "de",
     "layout": "modern",
@@ -164,9 +160,7 @@
       "vendor_name": "Propre Services S.A.S.",
       "vendor_vat_id": "FR61954506077"
     },
-    "expected_issue_codes": [
-      "customer_vat_id_mismatch"
-    ],
+    "expected_issue_codes": ["customer_vat_id_mismatch"],
     "filename": "07-fr-wrong-customer-vat.pdf",
     "language": "fr",
     "layout": "classic",
@@ -190,9 +184,7 @@
       "vendor_name": "Lift Safety Europe S.A.S.",
       "vendor_vat_id": "FR40303265045"
     },
-    "expected_issue_codes": [
-      "invoice_total_mismatch"
-    ],
+    "expected_issue_codes": ["invoice_total_mismatch"],
     "filename": "08-en-total-mismatch.pdf",
     "language": "en",
     "layout": "compact",
@@ -216,9 +208,7 @@
       "vendor_name": "Waterwerk B.V.",
       "vendor_vat_id": "NL123456782B90"
     },
-    "expected_issue_codes": [
-      "purchase_order_missing"
-    ],
+    "expected_issue_codes": ["purchase_order_missing"],
     "filename": "09-nl-missing-po.pdf",
     "language": "nl",
     "layout": "modern",
@@ -242,9 +232,7 @@
       "vendor_name": "Rhein Wartung GmbH",
       "vendor_vat_id": "DE136695976"
     },
-    "expected_issue_codes": [
-      "duplicate_invoice"
-    ],
+    "expected_issue_codes": ["duplicate_invoice"],
     "filename": "10-de-duplicate.pdf",
     "language": "de",
     "layout": "classic",

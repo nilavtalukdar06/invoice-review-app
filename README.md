@@ -38,17 +38,17 @@ The project is configured for a sample company, **Northstar Facilities B.V.**, a
 
 ## Tech stack
 
-| | Area | Technology |
-|:---:|---|---|
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" width="28" alt="React" /> | User interface | React 19, React Router 8, TanStack Query 5 |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" width="28" alt="Tailwind CSS" /> | Styling | Tailwind CSS 4, shadcn, Base UI |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg" width="28" alt="Vite" /> | Frontend tooling | Vite 8, TypeScript 6, ESLint, pnpm |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" width="28" alt="FastAPI" /> | API | FastAPI, Pydantic 2, Uvicorn |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" width="28" alt="Python" /> | Backend tooling | Python 3.12+, uv, Ruff |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" width="28" alt="PostgreSQL" /> | Database | PostgreSQL through SQLAlchemy 2 and psycopg 3 |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg" width="28" alt="Azure" /> | Extraction | Azure Document Intelligence prebuilt invoice and receipt models |
-| 🧠 | Classification and GL suggestion | OpenAI through Pydantic AI |
-| 🪣 | File storage | Amazon S3 with presigned URLs |
+|                                                                                                                                            | Area                             | Technology                                                      |
+| :----------------------------------------------------------------------------------------------------------------------------------------: | -------------------------------- | --------------------------------------------------------------- |
+|          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" width="28" alt="React" />           | User interface                   | React 19, React Router 8, TanStack Query 5                      |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" width="28" alt="Tailwind CSS" /> | Styling                          | Tailwind CSS 4, shadcn, Base UI                                 |
+|          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg" width="28" alt="Vite" />          | Frontend tooling                 | Vite 8, TypeScript 6, ESLint, pnpm                              |
+|       <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" width="28" alt="FastAPI" />        | API                              | FastAPI, Pydantic 2, Uvicorn                                    |
+|         <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" width="28" alt="Python" />         | Backend tooling                  | Python 3.12+, uv, Ruff                                          |
+|   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" width="28" alt="PostgreSQL" />   | Database                         | PostgreSQL through SQLAlchemy 2 and psycopg 3                   |
+|          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg" width="28" alt="Azure" />           | Extraction                       | Azure Document Intelligence prebuilt invoice and receipt models |
+|                                                                     🧠                                                                     | Classification and GL suggestion | OpenAI through Pydantic AI                                      |
+|                                                                     🪣                                                                     | File storage                     | Amazon S3 with presigned URLs                                   |
 
 ## Architecture
 
@@ -153,18 +153,18 @@ erDiagram
 
 ## Validation rules
 
-| Check | Applies to | Severity |
-|---|---|---|
-| Required fields are present | Invoices and receipts | Error |
-| Supplier and customer VAT IDs have a valid EU format | Invoices | Error |
-| Customer VAT ID matches the company | Invoices | Error |
-| Due date is not before the invoice date | Invoices | Error |
-| Total is greater than zero | Invoices and receipts | Error |
-| Subtotal plus VAT equals the total, within 0.01 | Invoices and receipts | Error |
-| Invoice is not a duplicate | Invoices | Error |
-| Purchase order is present | Invoices | Warning |
-| Amounts needed to check the total are present | Invoices and receipts | Warning |
-| Extraction confidence is at least 0.80 | Invoices and receipts | Warning |
+| Check                                                | Applies to            | Severity |
+| ---------------------------------------------------- | --------------------- | -------- |
+| Required fields are present                          | Invoices and receipts | Error    |
+| Supplier and customer VAT IDs have a valid EU format | Invoices              | Error    |
+| Customer VAT ID matches the company                  | Invoices              | Error    |
+| Due date is not before the invoice date              | Invoices              | Error    |
+| Total is greater than zero                           | Invoices and receipts | Error    |
+| Subtotal plus VAT equals the total, within 0.01      | Invoices and receipts | Error    |
+| Invoice is not a duplicate                           | Invoices              | Error    |
+| Purchase order is present                            | Invoices              | Warning  |
+| Amounts needed to check the total are present        | Invoices and receipts | Warning  |
+| Extraction confidence is at least 0.80               | Invoices and receipts | Warning  |
 
 Two invoices are duplicates when they share an invoice number and a supplier. Suppliers are compared by VAT ID when both are valid, and otherwise by name. The check covers the signed-in user's documents and, on upload, skips those that were rejected or are awaiting a correction.
 
@@ -259,59 +259,59 @@ Open <http://localhost:5173>, create an account and upload a file from [`samples
 
 ### Backend: `backend/.env`
 
-| Variable | Required | Description |
-|---|:---:|---|
-| `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` | Yes | Endpoint of the Azure resource |
-| `AZURE_DOCUMENT_INTELLIGENCE_KEY` | Yes | Key for the Azure resource |
-| `OPENAI_API_KEY` | Yes | OpenAI API key |
-| `model` | Yes | OpenAI model used for classification and GL suggestions |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `AWS_REGION` | Yes | Region of the S3 bucket |
-| `AWS_ACCESS_KEY_ID` | Yes | AWS access key ID |
-| `AWS_SECRET_ACCESS_KEY` | Yes | AWS secret access key |
-| `AWS_SESSION_TOKEN` | No | Needed only for temporary AWS credentials |
-| `S3_BUCKET` | Yes | Bucket name, without dots |
-| `JWT_SECRET` | Yes | Signs access tokens; at least 32 characters |
+| Variable                                                             |  Required   | Description                                             |
+| -------------------------------------------------------------------- | :---------: | ------------------------------------------------------- |
+| `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`                               |     Yes     | Endpoint of the Azure resource                          |
+| `AZURE_DOCUMENT_INTELLIGENCE_KEY`                                    |     Yes     | Key for the Azure resource                              |
+| `OPENAI_API_KEY`                                                     |     Yes     | OpenAI API key                                          |
+| `model`                                                              |     Yes     | OpenAI model used for classification and GL suggestions |
+| `DATABASE_URL`                                                       |     Yes     | PostgreSQL connection string                            |
+| `AWS_REGION`                                                         |     Yes     | Region of the S3 bucket                                 |
+| `AWS_ACCESS_KEY_ID`                                                  |     Yes     | AWS access key ID                                       |
+| `AWS_SECRET_ACCESS_KEY`                                              |     Yes     | AWS secret access key                                   |
+| `AWS_SESSION_TOKEN`                                                  |     No      | Needed only for temporary AWS credentials               |
+| `S3_BUCKET`                                                          |     Yes     | Bucket name, without dots                               |
+| `JWT_SECRET`                                                         |     Yes     | Signs access tokens; at least 32 characters             |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Docker only | Configure the local container; the backend ignores them |
 
 The `AZURE_OPENAI_*` entries in `.env.example` are not used by the current code.
 
 ### Frontend: `frontend/.env`
 
-| Variable | Default | Description |
-|---|---|---|
+| Variable            | Default                 | Description                               |
+| ------------------- | ----------------------- | ----------------------------------------- |
 | `VITE_API_BASE_URL` | `http://localhost:8000` | Address of the backend, set at build time |
 
 ### Adapting it to your company
 
-| What to change | Where |
-|---|---|
-| Company name, VAT ID, total tolerance, minimum confidence | [`backend/app/config.py`](backend/app/config.py) |
-| GL accounts | [`backend/app/accounting/catalog.py`](backend/app/accounting/catalog.py) |
-| Instructions for the AI model, including the company description | [`backend/app/constants/prompts.py`](backend/app/constants/prompts.py) |
-| Validation rules | [`backend/app/invoices/validation.py`](backend/app/invoices/validation.py) |
+| What to change                                                   | Where                                                                      |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Company name, VAT ID, total tolerance, minimum confidence        | [`backend/app/config.py`](backend/app/config.py)                           |
+| GL accounts                                                      | [`backend/app/accounting/catalog.py`](backend/app/accounting/catalog.py)   |
+| Instructions for the AI model, including the company description | [`backend/app/constants/prompts.py`](backend/app/constants/prompts.py)     |
+| Validation rules                                                 | [`backend/app/invoices/validation.py`](backend/app/invoices/validation.py) |
 
 ## API reference
 
 Except for registration, login and the health check, every endpoint requires an `Authorization: Bearer <token>` header. Tokens last seven days.
 
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/health` | Check that the server is running |
-| `POST` | `/api/auth/register` | Create an account and get a token |
-| `POST` | `/api/auth/login` | Sign in and get a token |
-| `GET` | `/api/auth/me` | Get the current user |
-| `GET` | `/api/accounting/gl-accounts` | List the GL accounts |
-| `GET` | `/api/invoices` | List your documents, newest first |
-| `POST` | `/api/invoices/uploads` | Get a presigned upload URL |
-| `POST` | `/api/invoices` | Process an uploaded file |
-| `GET` | `/api/invoices/{review_id}/file` | Get a temporary link to the original file |
-| `POST` | `/api/invoices/{review_id}/decision` | Approve or reject |
-| `POST` | `/api/invoices/{review_id}/reopen` | Reopen an approved or rejected document |
-| `PUT` | `/api/invoices/{review_id}/gl-account` | Change the GL account |
-| `GET` | `/api/invoices/{review_id}/correction-email` | Draft a correction email |
-| `POST` | `/api/invoices/{review_id}/correction-email` | Record that a correction email was sent |
-| `DELETE` | `/api/invoices/{review_id}` | Delete a document and its file |
+| Method   | Path                                         | Purpose                                   |
+| -------- | -------------------------------------------- | ----------------------------------------- |
+| `GET`    | `/health`                                    | Check that the server is running          |
+| `POST`   | `/api/auth/register`                         | Create an account and get a token         |
+| `POST`   | `/api/auth/login`                            | Sign in and get a token                   |
+| `GET`    | `/api/auth/me`                               | Get the current user                      |
+| `GET`    | `/api/accounting/gl-accounts`                | List the GL accounts                      |
+| `GET`    | `/api/invoices`                              | List your documents, newest first         |
+| `POST`   | `/api/invoices/uploads`                      | Get a presigned upload URL                |
+| `POST`   | `/api/invoices`                              | Process an uploaded file                  |
+| `GET`    | `/api/invoices/{review_id}/file`             | Get a temporary link to the original file |
+| `POST`   | `/api/invoices/{review_id}/decision`         | Approve or reject                         |
+| `POST`   | `/api/invoices/{review_id}/reopen`           | Reopen an approved or rejected document   |
+| `PUT`    | `/api/invoices/{review_id}/gl-account`       | Change the GL account                     |
+| `GET`    | `/api/invoices/{review_id}/correction-email` | Draft a correction email                  |
+| `POST`   | `/api/invoices/{review_id}/correction-email` | Record that a correction email was sent   |
+| `DELETE` | `/api/invoices/{review_id}`                  | Delete a document and its file            |
 
 ## Sample documents and evaluation
 
@@ -319,13 +319,13 @@ Except for registration, login and the health check, every endpoint requires an 
 
 Run these scripts from `backend/`. They call the paid services noted below and need a complete `.env`.
 
-| Command | What it does | Calls |
-|---|---|---|
-| `uv run scripts/process_document.py <file>` | Runs the pipeline on one file and prints the result | OpenAI, Azure |
-| `uv run scripts/evaluate_classification.py` | Compares document types with the manifest | OpenAI |
-| `uv run scripts/evaluate_corpus.py --save-raw data/raw` | Compares extraction and validation with the manifest, and saves the Azure responses | Azure |
-| `uv run scripts/evaluate_corpus.py --replay data/raw` | Repeats that comparison using the saved responses | None |
-| `uv run scripts/evaluate_gl_suggestion.py data/raw` | Compares GL suggestions with the expected accounts, using the saved responses | OpenAI |
+| Command                                                 | What it does                                                                        | Calls         |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------- |
+| `uv run scripts/process_document.py <file>`             | Runs the pipeline on one file and prints the result                                 | OpenAI, Azure |
+| `uv run scripts/evaluate_classification.py`             | Compares document types with the manifest                                           | OpenAI        |
+| `uv run scripts/evaluate_corpus.py --save-raw data/raw` | Compares extraction and validation with the manifest, and saves the Azure responses | Azure         |
+| `uv run scripts/evaluate_corpus.py --replay data/raw`   | Repeats that comparison using the saved responses                                   | None          |
+| `uv run scripts/evaluate_gl_suggestion.py data/raw`     | Compares GL suggestions with the expected accounts, using the saved responses       | OpenAI        |
 
 To test only some samples, add filename prefixes such as `01 08` to an evaluation command.
 
@@ -358,13 +358,13 @@ invoice-review-platform/
 
 ## Development
 
-| Task | Directory | Command |
-|---|---|---|
-| Lint the backend | `backend/` | `uv run ruff check .` |
-| Format the backend | `backend/` | `uv run ruff format .` |
-| Lint the frontend | `frontend/` | `pnpm lint` |
-| Type-check and build the frontend | `frontend/` | `pnpm build` |
-| Preview the production build | `frontend/` | `pnpm preview` |
+| Task                              | Directory   | Command                |
+| --------------------------------- | ----------- | ---------------------- |
+| Lint the backend                  | `backend/`  | `uv run ruff check .`  |
+| Format the backend                | `backend/`  | `uv run ruff format .` |
+| Lint the frontend                 | `frontend/` | `pnpm lint`            |
+| Type-check and build the frontend | `frontend/` | `pnpm build`           |
+| Preview the production build      | `frontend/` | `pnpm preview`         |
 
 ## Before you deploy
 
