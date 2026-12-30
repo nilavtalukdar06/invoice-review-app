@@ -18,5 +18,17 @@ class ReviewInputError(ValueError):
     pass
 
 
+class EmailTakenError(ValueError):
+    pass
+
+
+class InvalidCredentialsError(ValueError):
+    pass
+
+
+class InvalidTokenError(ValueError):
+    pass
+
+
 class ProviderError(RuntimeError):
     pass

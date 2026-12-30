@@ -21,22 +21,28 @@ ADD_REVIEW_LOCK = 7_301_001
 
 
 class DocumentReviewRepository:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, owner_id: UUID) -> None:
         self._session = session
+        self._owner_id = owner_id
 
     def list_newest_first(self) -> list[DocumentReview]:
         rows = self._session.scalars(
-            select(DocumentReviewRow).order_by(
-                DocumentReviewRow.created_at.desc(), DocumentReviewRow.id
-            )
+            select(DocumentReviewRow)
+            .where(DocumentReviewRow.owner_id == self._owner_id)
+            .order_by(DocumentReviewRow.created_at.desc(), DocumentReviewRow.id)
         )
         events: defaultdict[UUID, list[ReviewEventRow]] = defaultdict(list)
-        for event in self._session.scalars(select(ReviewEventRow).order_by(ReviewEventRow.id)):
+        for event in self._session.scalars(
+            select(ReviewEventRow)
+            .join(DocumentReviewRow)
+            .where(DocumentReviewRow.owner_id == self._owner_id)
+            .order_by(ReviewEventRow.id)
+        ):
             events[event.review_id].append(event)
         return [_to_review(row, events[row.id]) for row in rows]
 
     def get(self, review_id: UUID, *, for_update: bool = False) -> DocumentReview | None:
-        row = self._session.get(DocumentReviewRow, review_id, with_for_update=for_update)
+        row = self._find(review_id, for_update=for_update)
         if row is None:
             return None
         events = self._session.scalars(
@@ -60,13 +66,14 @@ class DocumentReviewRepository:
         self._session.execute(select(func.pg_advisory_xact_lock(ADD_REVIEW_LOCK)))
 
     def exists(self, review_id: UUID) -> bool:
-        return self._session.get(DocumentReviewRow, review_id) is not None
+        return self._find(review_id) is not None
 
     def add(
         self, review_id: UUID, file_name: str, media_type: MediaType, result: ProcessedDocument
     ) -> DocumentReview:
         row = DocumentReviewRow(
             id=review_id,
+            owner_id=self._owner_id,
             file_name=file_name,
             media_type=media_type.value,
             result=result.model_dump(mode="json"),
@@ -79,12 +86,18 @@ class DocumentReviewRepository:
         return _to_review(row, [])
 
     def delete(self, review_id: UUID) -> bool:
-        row = self._session.get(DocumentReviewRow, review_id, with_for_update=True)
+        row = self._find(review_id, for_update=True)
         if row is None:
             return False
         self._session.delete(row)
         self._session.flush()
         return True
+
+    def _find(self, review_id: UUID, *, for_update: bool = False) -> DocumentReviewRow | None:
+        query = select(DocumentReviewRow).where(
+            DocumentReviewRow.id == review_id, DocumentReviewRow.owner_id == self._owner_id
+        )
+        return self._session.scalar(query.with_for_update() if for_update else query)
 
 
 def _to_review(row: DocumentReviewRow, event_rows: Sequence[ReviewEventRow]) -> DocumentReview:

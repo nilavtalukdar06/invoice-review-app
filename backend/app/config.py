@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -12,6 +13,7 @@ COMPANY_NAME = "Northstar Facilities B.V."
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 UPLOAD_URL_SECONDS = 5 * 60
 DOCUMENT_URL_SECONDS = 5 * 60
+ACCESS_TOKEN_LIFETIME = timedelta(days=7)
 
 
 @dataclass(frozen=True)
@@ -42,6 +44,8 @@ class Settings(BaseSettings):
     aws_secret_access_key: SecretStr = Field(min_length=1)
     aws_session_token: SecretStr | None = None
     s3_bucket: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
+
+    jwt_secret: SecretStr = Field(min_length=32)
 
     postgres_user: str = "invoice"
     postgres_password: SecretStr = Field(min_length=1)

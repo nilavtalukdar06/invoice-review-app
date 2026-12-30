@@ -6,6 +6,7 @@ from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.auth.models import UserRow
 from app.database import Base
 
 
@@ -13,6 +14,7 @@ class DocumentReviewRow(Base):
     __tablename__ = "document_reviews"
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
+    owner_id: Mapped[UUID] = mapped_column(ForeignKey(UserRow.id), index=True)
     file_name: Mapped[str]
     media_type: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(

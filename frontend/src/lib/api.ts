@@ -1,12 +1,16 @@
+import { expireSession, getToken } from "@/lib/session";
 import type {
+  AccessToken,
   CorrectionDraft,
   CorrectionEmail,
+  Credentials,
   Decision,
   DocumentLink,
   DocumentReview,
   GLAccount,
   MediaType,
   UploadTicket,
+  User,
 } from "@/types/api";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -22,12 +26,18 @@ export class ApiError extends Error {
 }
 
 async function send(path: string, init?: RequestInit): Promise<Response> {
+  const token = getToken();
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}${path}`, init);
+    response = await fetch(`${BASE_URL}${path}`, { ...init, headers });
   } catch {
     throw new ApiError("The server could not be reached.", null);
   }
+  if (response.status === 401 && token && token === getToken())
+    expireSession();
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const detail =
@@ -62,6 +72,12 @@ async function sendJson<T>(
 }
 
 export const api = {
+  login: (credentials: Credentials) =>
+    sendJson<AccessToken>("POST", "/api/auth/login", credentials),
+  register: (credentials: Credentials) =>
+    sendJson<AccessToken>("POST", "/api/auth/register", credentials),
+  getCurrentUser: (signal?: AbortSignal) =>
+    getJson<User>("/api/auth/me", signal),
   listDocuments: (signal?: AbortSignal) =>
     getJson<DocumentReview[]>("/api/invoices", signal),
   getDocumentLink: (id: string, signal?: AbortSignal) =>

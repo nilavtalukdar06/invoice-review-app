@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BeforeValidator, Field, StringConstraints
 
 from app.accounting.catalog import GLAccount, GLAccountCode
-from app.schemas.common import Schema
+from app.schemas.common import EMAIL_PATTERN, Schema
 
 
 class ReviewStatus(StrEnum):
@@ -39,7 +39,7 @@ class CorrectionDraft(Schema):
 
 
 class CorrectionEmail(Schema):
-    to: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    to: str = Field(max_length=254, pattern=EMAIL_PATTERN)
     subject: str = Field(min_length=1, max_length=200, pattern=r"^[^\r\n]+$")
     body: str = Field(min_length=1, max_length=10_000)
 

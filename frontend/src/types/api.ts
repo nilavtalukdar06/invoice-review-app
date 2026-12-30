@@ -1,3 +1,18 @@
+export interface Credentials {
+  email: string;
+  password: string;
+}
+
+export interface AccessToken {
+  access_token: string;
+  token_type: "bearer";
+}
+
+export interface User {
+  id: string;
+  email: string;
+}
+
 export type DocumentType = "invoice" | "receipt";
 export type MediaType = "application/pdf" | "image/png" | "image/jpeg";
 export type Severity = "error" | "warning";

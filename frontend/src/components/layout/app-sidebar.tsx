@@ -1,10 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpenIcon, FileTextIcon, ReceiptTextIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  FileTextIcon,
+  LogOutIcon,
+  ReceiptTextIcon,
+} from "lucide-react";
 import { Link, useLocation } from "react-router";
 
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -16,13 +22,16 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { accountsQuery } from "@/features/accounts/queries";
+import { currentUserQuery } from "@/features/auth/queries";
 import { useDocuments } from "@/features/documents/queries";
+import { signOut } from "@/lib/session";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   const documents = useDocuments();
   const accounts = useQuery(accountsQuery);
+  const user = useQuery(currentUserQuery);
 
   const links = [
     {
@@ -90,6 +99,24 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        {user.data && (
+          <p
+            className="truncate px-2 text-xs text-muted-foreground"
+            title={user.data.email}
+          >
+            {user.data.email}
+          </p>
+        )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={signOut}>
+              <LogOutIcon />
+              <span>Sign out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }

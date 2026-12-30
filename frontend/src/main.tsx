@@ -6,8 +6,11 @@ import { BrowserRouter } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { queryClient } from "@/lib/query-client";
+import { reloadOnSessionChange } from "@/lib/session";
 import App from "./App.tsx";
 import "./index.css";
+
+reloadOnSessionChange();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

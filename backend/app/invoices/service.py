@@ -58,16 +58,18 @@ def process_document(
     )
 
 
-def list_reviews(session: Session) -> list[DocumentReview]:
-    return DocumentReviewRepository(session).list_newest_first()
+def list_reviews(session: Session, owner_id: UUID) -> list[DocumentReview]:
+    return DocumentReviewRepository(session, owner_id).list_newest_first()
 
 
 def create_upload(request: UploadRequest, settings: Settings) -> UploadTicket:
     return DocumentStorage(settings).create_upload(request.media_type, request.size)
 
 
-def create_review(session: Session, request: ReviewRequest, settings: Settings) -> DocumentReview:
-    repository = DocumentReviewRepository(session)
+def create_review(
+    session: Session, owner_id: UUID, request: ReviewRequest, settings: Settings
+) -> DocumentReview:
+    repository = DocumentReviewRepository(session, owner_id)
     storage = DocumentStorage(settings)
     review_id = request.upload_id
     if repository.exists(review_id):
@@ -101,14 +103,18 @@ def create_review(session: Session, request: ReviewRequest, settings: Settings) 
     return review
 
 
-def get_document_link(session: Session, review_id: UUID, settings: Settings) -> DocumentLink | None:
-    if not DocumentReviewRepository(session).exists(review_id):
+def get_document_link(
+    session: Session, owner_id: UUID, review_id: UUID, settings: Settings
+) -> DocumentLink | None:
+    if not DocumentReviewRepository(session, owner_id).exists(review_id):
         return None
     return DocumentStorage(settings).create_document_link(review_id)
 
 
-def decide(session: Session, review_id: UUID, request: DecisionRequest) -> DocumentReview | None:
-    repository = DocumentReviewRepository(session)
+def decide(
+    session: Session, owner_id: UUID, review_id: UUID, request: DecisionRequest
+) -> DocumentReview | None:
+    repository = DocumentReviewRepository(session, owner_id)
     is_approval = request.decision is ReviewActionType.APPROVED
     if is_approval:
         repository.lock_for_adding()
@@ -121,21 +127,23 @@ def decide(session: Session, review_id: UUID, request: DecisionRequest) -> Docum
         ]
         return rules.decide(review, request, check_duplicate(review.normalized, approved))
 
-    return _act(session, review_id, build)
+    return _act(session, owner_id, review_id, build)
 
 
-def reopen(session: Session, review_id: UUID) -> DocumentReview | None:
-    return _act(session, review_id, rules.reopen)
+def reopen(session: Session, owner_id: UUID, review_id: UUID) -> DocumentReview | None:
+    return _act(session, owner_id, review_id, rules.reopen)
 
 
 def change_gl_account(
-    session: Session, review_id: UUID, request: GLAccountRequest
+    session: Session, owner_id: UUID, review_id: UUID, request: GLAccountRequest
 ) -> DocumentReview | None:
-    return _act(session, review_id, lambda review: rules.change_account(review, request))
+    return _act(session, owner_id, review_id, lambda review: rules.change_account(review, request))
 
 
-def get_correction_draft(session: Session, review_id: UUID) -> CorrectionDraft | None:
-    review = DocumentReviewRepository(session).get(review_id)
+def get_correction_draft(
+    session: Session, owner_id: UUID, review_id: UUID
+) -> CorrectionDraft | None:
+    review = DocumentReviewRepository(session, owner_id).get(review_id)
     if review is None:
         return None
     rules.require_correctable(review)
@@ -143,15 +151,20 @@ def get_correction_draft(session: Session, review_id: UUID) -> CorrectionDraft |
 
 
 def record_correction_email(
-    session: Session, review_id: UUID, email: CorrectionEmail
+    session: Session, owner_id: UUID, review_id: UUID, email: CorrectionEmail
 ) -> DocumentReview | None:
-    return _act(session, review_id, lambda review: rules.request_correction(review, email))
+    return _act(
+        session, owner_id, review_id, lambda review: rules.request_correction(review, email)
+    )
 
 
 def _act(
-    session: Session, review_id: UUID, build: Callable[[DocumentReview], ReviewAction]
+    session: Session,
+    owner_id: UUID,
+    review_id: UUID,
+    build: Callable[[DocumentReview], ReviewAction],
 ) -> DocumentReview | None:
-    repository = DocumentReviewRepository(session)
+    repository = DocumentReviewRepository(session, owner_id)
     review = repository.get(review_id, for_update=True)
     if review is None:
         return None
@@ -161,8 +174,8 @@ def _act(
     return updated
 
 
-def delete_review(session: Session, review_id: UUID, settings: Settings) -> bool:
-    if not DocumentReviewRepository(session).delete(review_id):
+def delete_review(session: Session, owner_id: UUID, review_id: UUID, settings: Settings) -> bool:
+    if not DocumentReviewRepository(session, owner_id).delete(review_id):
         return False
     DocumentStorage(settings).delete_document(review_id)
     session.commit()

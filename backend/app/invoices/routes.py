@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.auth.dependencies import CurrentUser
 from app.config import Settings, get_settings
 from app.database import get_session
 from app.errors import (
@@ -38,8 +39,8 @@ AppSettings = Annotated[Settings, Depends(get_settings)]
 
 
 @router.get("")
-def list_invoices(session: DatabaseSession) -> list[DocumentReview]:
-    return service.list_reviews(session)
+def list_invoices(user: CurrentUser, session: DatabaseSession) -> list[DocumentReview]:
+    return service.list_reviews(session, user.id)
 
 
 @router.post("/uploads", status_code=status.HTTP_201_CREATED)
@@ -49,10 +50,10 @@ def create_upload(request: UploadRequest, settings: AppSettings) -> UploadTicket
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_invoice(
-    request: ReviewRequest, session: DatabaseSession, settings: AppSettings
+    request: ReviewRequest, user: CurrentUser, session: DatabaseSession, settings: AppSettings
 ) -> DocumentReview:
     try:
-        return service.create_review(session, request, settings)
+        return service.create_review(session, user.id, request, settings)
     except UploadNotFoundError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     except ReviewExistsError as error:
@@ -66,47 +67,53 @@ def create_invoice(
 
 @router.get("/{review_id}/file")
 def get_invoice_file(
-    review_id: UUID, session: DatabaseSession, settings: AppSettings
+    review_id: UUID, user: CurrentUser, session: DatabaseSession, settings: AppSettings
 ) -> DocumentLink:
-    link = service.get_document_link(session, review_id, settings)
+    link = service.get_document_link(session, user.id, review_id, settings)
     if link is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Document review not found")
     return link
 
 
 @router.post("/{review_id}/decision")
-def decide(review_id: UUID, request: DecisionRequest, session: DatabaseSession) -> DocumentReview:
-    return _run(lambda: service.decide(session, review_id, request))
+def decide(
+    review_id: UUID, request: DecisionRequest, user: CurrentUser, session: DatabaseSession
+) -> DocumentReview:
+    return _run(lambda: service.decide(session, user.id, review_id, request))
 
 
 @router.post("/{review_id}/reopen")
-def reopen(review_id: UUID, session: DatabaseSession) -> DocumentReview:
-    return _run(lambda: service.reopen(session, review_id))
+def reopen(review_id: UUID, user: CurrentUser, session: DatabaseSession) -> DocumentReview:
+    return _run(lambda: service.reopen(session, user.id, review_id))
 
 
 @router.put("/{review_id}/gl-account")
 def change_gl_account(
-    review_id: UUID, request: GLAccountRequest, session: DatabaseSession
+    review_id: UUID, request: GLAccountRequest, user: CurrentUser, session: DatabaseSession
 ) -> DocumentReview:
-    return _run(lambda: service.change_gl_account(session, review_id, request))
+    return _run(lambda: service.change_gl_account(session, user.id, review_id, request))
 
 
 @router.get("/{review_id}/correction-email")
-def get_correction_draft(review_id: UUID, session: DatabaseSession) -> CorrectionDraft:
-    return _run(lambda: service.get_correction_draft(session, review_id))
+def get_correction_draft(
+    review_id: UUID, user: CurrentUser, session: DatabaseSession
+) -> CorrectionDraft:
+    return _run(lambda: service.get_correction_draft(session, user.id, review_id))
 
 
 @router.post("/{review_id}/correction-email")
 def record_correction_email(
-    review_id: UUID, email: CorrectionEmail, session: DatabaseSession
+    review_id: UUID, email: CorrectionEmail, user: CurrentUser, session: DatabaseSession
 ) -> DocumentReview:
-    return _run(lambda: service.record_correction_email(session, review_id, email))
+    return _run(lambda: service.record_correction_email(session, user.id, review_id, email))
 
 
 @router.delete("/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_invoice(review_id: UUID, session: DatabaseSession, settings: AppSettings) -> None:
+def delete_invoice(
+    review_id: UUID, user: CurrentUser, session: DatabaseSession, settings: AppSettings
+) -> None:
     try:
-        deleted = service.delete_review(session, review_id, settings)
+        deleted = service.delete_review(session, user.id, review_id, settings)
     except ProviderError as error:
         logger.exception("Document deletion failed")
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error)) from error
